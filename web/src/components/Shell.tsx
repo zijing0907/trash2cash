@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ClipboardCheck,
   Gift,
   History,
   LayoutGrid,
@@ -31,13 +32,15 @@ const LINKS = {
   map: { to: "/map", label: "Map", short: "Map", icon: MapPinned },
   jobs: { to: "/collect", label: "Jobs", short: "Jobs", icon: Truck },
   community: { to: "/community", label: "Community", short: "Community", icon: Users },
+  review: { to: "/review", label: "Review", short: "Review", icon: ClipboardCheck },
 };
 
 /** Top links by role, at most five: each role's own screen first. The account is the name at the right,
  * "The model" lives in the footer and on the home page. */
 function navFor(role: Role | undefined) {
-  const { scan, map, guide, rewards, weigh, board, jobs, community } = LINKS;
-  if (role === "admin") return [board, weigh, map, community, scan];
+  const { scan, map, guide, rewards, weigh, board, jobs, community, review } = LINKS;
+  if (role === "admin") return [board, review, weigh, map, community];
+  if (role === "reviewer") return [review, scan, map, guide];
   if (role === "operator") return [weigh, scan, map, rewards, guide];
   if (role === "collector") return [jobs, map, scan, guide];
   return [scan, map, guide, rewards, community];
@@ -45,8 +48,9 @@ function navFor(role: Role | undefined) {
 
 /** The phone's five tabs, with Scan in the middle under the thumb (Home is the wordmark at the top) */
 function tabsFor(role: Role | undefined) {
-  const { scan, map, guide, rewards, weigh, board, jobs, me } = LINKS;
-  if (role === "admin") return [board, weigh, scan, map, me];
+  const { scan, map, guide, rewards, weigh, board, jobs, review, me } = LINKS;
+  if (role === "admin") return [board, review, scan, weigh, me];
+  if (role === "reviewer") return [review, map, scan, guide, me];
   if (role === "operator") return [weigh, map, scan, rewards, me];
   if (role === "collector") return [jobs, map, scan, guide, me];
   return [map, guide, scan, rewards, me];

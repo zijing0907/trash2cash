@@ -535,3 +535,45 @@ One entry per milestone: what was chosen, the alternatives, and why.
   share image with a title and description for WhatsApp and LinkedIn. The image address is relative until the
   site has its own domain (Phase 3), when it should become absolute.
 
+## Phase 5a: a person checks every label before it trains a model (29 Nov 2026)
+
+### 11.1 Review first, flags to choose what first
+- **Chose:** a new role, reviewer (admins can review too). A donated photo trains a model only once a reviewer
+  accepts its label, changes it, or rejects the photo. People's labels are mostly right, but a few wrong ones
+  teach the model the wrong thing with full confidence, so nothing reaches training data unchecked by default.
+- **Order:** each photo gets flags with weights, and the queue is sorted by their sum, oldest first on a tie:
+  near-identical photos that disagree (4), a label against a model that was 90% sure or more (3), an author with
+  3 or more reviewed labels and a trust score under 0.5 (3), no label (2), an account under 7 days old or a guest
+  (1), "something else" (1). The flags are shown
+  in plain words, so the reviewer knows what to look at.
+- **Speed:** one photo at a time, with the facts beside it, keys A (accept), L (change the label), R (reject) and
+  S (skip), and Undo in the note at the bottom for 10 minutes, by the same reviewer only.
+
+### 11.2 Near-identical photos vote
+- **Near-identical:** the difference hash (dHash) the ml-service already stores for each scan; two photos 4 bits
+  or fewer apart are the same item re-shot, the rule notebook 01 used to find copies. Groups are joined
+  transitively (union-find), keyed by the smallest scan id in them.
+- **The vote:** a checked label counts 3; an unchecked one counts its author's trust score; rejected photos do
+  not vote; a tie has no winner, and a tied group is left out of the export. Near copies are one item, so in the
+  download they all take the group's label, and `labels.csv` says when the vote overruled a reviewed label. The page shows people, not weights
+  ("2 plastic, 1 clear glass"), and says when a checked label counts three times.
+
+### 11.3 Trust, earned slowly
+- **Score:** (labels confirmed + 1) / (labels reviewed + 2), so a new person starts at 0.5 and one lucky label
+  does not make anyone trusted. Trusted means at least 10 reviewed labels and a score of 0.9 or more.
+- **What trust does:** it weighs a person's unchecked labels in a group's vote, a low score moves their photos up
+  the queue, and, only when the reviewer ticks the box, lets their unchecked labels into the download (the `source`
+  column in `labels.csv` says so). Off by default: reviewed data is smaller but cleaner.
+
+### 11.4 The download, and a holdout kept for 5b
+- **Zip:** `train/<class>/<scan id>.jpg`, `labels.csv` (label, where it came from, group, the person's label, what
+  the model said, version, dHash, demo) and a README with what was left out and why. Withdrawn photos are never
+  in it; it holds people's photos, so the page and the README say to keep it private.
+- **Holdout:** one group in five, picked by a hash of the group key so it never changes, is kept out of training.
+  Phase 5b tests a retrained model against the current one on exactly these photos, so neither has seen them.
+  Splitting by group, not by photo, keeps near copies from landing on both sides.
+- **Demo login:** the seed adds `reviewer.demo@example.com`. There are no demo donated photos: the queue fills as
+  people donate. The browser check used a few drawn test images donated through the app, not real photos.
+- **Not yet (5b):** the test that a retrained model beats the current one, and notebook 04, which retrains from
+  this zip.
+

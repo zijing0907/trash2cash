@@ -2932,3 +2932,104 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- Review (/review), Phase 5 ------------------------------------------------------------------------- */
+.figures-row--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.review-card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+.review-card__photo {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+.review-card__photo img {
+  display: block;
+  width: 100%;
+  max-height: min(56svh, 30rem); /* keeps the buttons in view on a laptop */
+  object-fit: contain;
+  background: var(--color-ink);
+  color: var(--color-paper); /* the alt text, if the photo fails to load */
+}
+.review-card__body {
+  display: grid;
+  gap: var(--space-md);
+}
+.review-card__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.review-facts {
+  display: grid;
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule-2);
+}
+.review-facts > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.review-facts dt {
+  color: var(--color-ink-2);
+  font: 500 var(--text-sm) / 1.4 var(--font-display);
+}
+.review-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm);
+  align-items: baseline;
+  margin: 0;
+}
+.review-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.review-next {
+  padding-top: 0; /* the first thing under the header: reviewing comes first */
+}
+.review-card__actions kbd,
+.review-card__more kbd {
+  margin-left: var(--space-2xs);
+}
+.review-card__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.btn:not(.btn--secondary):not(.btn--quiet) kbd {
+  border-color: color-mix(in oklab, var(--color-paper) 40%, transparent);
+  background: transparent;
+  color: var(--color-paper);
+}
+.export {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+@media (max-width: 60rem) {
+  .review-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+  .review-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+  .figures-row--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-card__actions kbd,
+  .review-card__more kbd {
+    display: none; /* no keyboard on a phone */
+  }
+}

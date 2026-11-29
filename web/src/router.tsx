@@ -10,6 +10,7 @@ import { LoginPage, SignupPage } from "./pages/AuthPages";
 import { ModelPage } from "./pages/ModelPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OperatorPage } from "./pages/OperatorPage";
+import { ReviewPage } from "./pages/ReviewPage";
 import { RewardsPage } from "./pages/RewardsPage";
 import { ScanPage } from "./features/scan/ScanPage";
 
@@ -28,6 +29,7 @@ export const routes = [
       { path: "model", element: <ModelPage /> },
       { path: "me", element: <AccountPage /> },
       { path: "rewards", element: <RewardsPage /> },
+      { path: "review", element: <ReviewPage /> },
       { path: "operator", element: <OperatorPage /> },
       { path: "admin", element: <AdminBoardPage /> },
       {

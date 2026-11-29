@@ -15,6 +15,8 @@ import type {
   PointsPage,
   Redemption,
   ResidentLookup,
+  ReviewDone,
+  ReviewQueue,
   Reward,
   Scan,
   ScanPage,
@@ -135,6 +137,12 @@ export const api = {
   setRole: (userId: number, body: { role: string; drop_point_id: number | null }) =>
     request<Staff>(`/admin/users/${userId}/role`, json("PUT", body)),
 
+  // Reviewing donated photos (Phase 5)
+  reviewQueue: () => request<ReviewQueue>("/review/queue?limit=30"),
+  review: (scanId: string, body: { decision: "accept" | "relabel" | "reject"; label?: string; note?: string }) =>
+    request<ReviewDone>(`/review/${scanId}`, json("POST", body)),
+  undoReview: (scanId: string) => request<{ scan_id: string }>(`/review/${scanId}/undo`, { method: "POST" }),
+
   // The community page (Phase 7)
   community: () => request<Community>("/community"),
   confusion: (pointId: number | null) =>
@@ -200,6 +208,11 @@ export const homeApi = {
 };
 
 export const homePhotoUrl = (id: number) => `/api/home-pickups/${id}/photo`;
+
+/** A donated photo, for reviewers */
+export const reviewPhotoUrl = (scanId: string) => `/api/review/${scanId}/photo`;
+/** The reviewed photos as training data */
+export const exportUrl = (includeTrusted: boolean) => `/api/review/export.zip${includeTrusted ? "?include_trusted=true" : ""}`;
 
 /** A report's photo (admins) */
 export const reportPhotoUrl = (reportId: number) => `/api/reports/${reportId}/photo`;

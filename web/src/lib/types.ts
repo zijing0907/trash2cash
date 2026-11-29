@@ -40,7 +40,7 @@ export function binLevelAnswer(scan: Scan): string | null {
   return !scan.user_label && scan.unsure && scan.bin_unsure === false && scan.top_bin ? scan.top_bin : null;
 }
 
-export type Role = "resident" | "operator" | "admin" | "collector";
+export type Role = "resident" | "operator" | "admin" | "collector" | "reviewer";
 
 export interface User {
   id: number;
@@ -422,3 +422,63 @@ export interface Confusion {
   unknown: { people: number; scans: number } | null;
 }
 
+// ---- Phase 5: reviewing donated photos
+
+export type ReviewFlag =
+  | "group_disagrees"
+  | "contradicts_sure_model"
+  | "low_trust"
+  | "no_label"
+  | "new_account"
+  | "something_else";
+
+export interface ReviewItem {
+  scan_id: string;
+  created_at: string;
+  predicted_class: string;
+  confidence: number;
+  unsure: boolean;
+  user_label: string | null;
+  model_version: string;
+  is_demo: boolean;
+  flags: ReviewFlag[];
+  priority: number;
+  author: { guest: boolean; reviewed: number; trust: number | null; trusted: boolean };
+  /** Near-identical photos, and their weighted vote */
+  group: {
+    size: number;
+    majority: string | null;
+    /** Weighted: a checked label counts 3, an unchecked one its author's trust */
+    votes: Record<string, number>;
+    /** How many photos carry each label */
+    said: Record<string, number>;
+    /** How many of them a reviewer has checked */
+    checked: number;
+    holdout: boolean;
+  };
+}
+
+/** What a review saved: a "relabel" to the person's own label is saved as accepted */
+export interface ReviewDone {
+  scan_id: string;
+  status: "accepted" | "relabelled" | "rejected";
+  label: string | null;
+}
+
+export interface ReviewStats {
+  donated: number;
+  waiting: number;
+  accepted: number;
+  relabelled: number;
+  rejected: number;
+  trusted_people: number;
+  ready_by_class: Record<string, number>;
+  holdout_groups: number;
+  groups: number;
+}
+
+export interface ReviewQueue {
+  stats: ReviewStats;
+  items: ReviewItem[];
+  waiting: number;
+}

@@ -71,6 +71,20 @@ def add_demo_collectors(db: Session) -> list[str]:
     return added
 
 
+REVIEWER = ("reviewer.demo@example.com", "Demo reviewer")
+
+
+def add_demo_reviewer(db: Session) -> bool:
+    """Phase 5's demo reviewer, who checks donated photos; also added to a demo seeded before reviewers existed."""
+    email, name = REVIEWER
+    if db.scalar(select(User.id).where(User.email == email)) is not None:
+        return False
+    db.add(User(email=email, display_name=name, password_hash=hash_password(PASSWORD), role=Role.reviewer,
+                member_code=new_member_code(db)))  # fmt: skip
+    db.flush()
+    return True
+
+
 # Phase 7: made-up scans for the community page's confusion figures, marked is_demo. How often each item is
 # scanned, and which item the model sometimes takes it for (a greasy pizza box read as cardboard is "trash").
 DEMO_ITEMS = {"plastic": 18, "paper": 12, "cardboard": 12, "metal": 10, "trash": 10, "biological": 8,
@@ -129,11 +143,13 @@ def add_demo_scans(db: Session, rng: random.Random, now: datetime, days: int) ->
 def seed_demo(db: Session, days: int = 42, seed: int = 7) -> dict:
     if db.scalar(select(DropPoint.id).where(DropPoint.is_demo)):
         added = add_demo_collectors(db)
+        reviewer = add_demo_reviewer(db)
         scans = add_demo_scans(db, random.Random(seed), datetime.now(UTC).replace(microsecond=0), days)
         db.commit()
         return {
             "skipped": "Demo data already exists.",
             **({"added collectors": added} if added else {}),
+            **({"added reviewer": REVIEWER[0]} if reviewer else {}),
             **({"added demo scans": scans} if scans else {}),
         }
     rng = random.Random(seed)
@@ -166,6 +182,7 @@ def seed_demo(db: Session, days: int = 42, seed: int = 7) -> dict:
         user(f"resident{i:02d}.demo@example.com", f"Demo resident {i:02d}", Role.resident) for i in range(1, 41)
     ]
     add_demo_collectors(db)
+    add_demo_reviewer(db)
     collector_id = db.scalar(select(User.id).where(User.email == COLLECTORS[0][0]))
     rates = {k: v[0] for k, v in SAMPLE_RATES.items()}
 
@@ -249,6 +266,7 @@ def seed_demo(db: Session, days: int = 42, seed: int = 7) -> dict:
             "operator": "operator1.demo@example.com",
             "resident": "resident01.demo@example.com",
             "collector": COLLECTORS[0][0],
+            "reviewer": REVIEWER[0],
         },
         "password": PASSWORD,
     }

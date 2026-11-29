@@ -422,10 +422,11 @@ function StaffRow({ user, points }: { user: Staff; points: DropPoint[] }) {
           <option value="operator">Operator</option>
           <option value="admin">Admin</option>
           <option value="collector">Collector</option>
+          <option value="reviewer">Reviewer</option>
         </select>
       </td>
       <td>
-        <select className="input" value={point} onChange={(e) => setPoint(e.target.value)} disabled={role === "resident" || role === "collector"}
+        <select className="input" value={point} onChange={(e) => setPoint(e.target.value)} disabled={role === "resident" || role === "collector" || role === "reviewer"}
                 aria-label={`Drop-off point of ${user.display_name}`}>
           <option value="">None</option>
           {points.map((p) => (
