@@ -12,6 +12,7 @@ from .errors import api_error
 log = logging.getLogger(__name__)
 
 MODEL_INFO_TTL_S = 300  # /model rarely changes (only when ml-service is redeployed)
+SLOW_TIMEOUT_S = 180  # loading a new candidate model, then scoring a batch of photos with two models
 
 
 class MLClient:
@@ -63,6 +64,16 @@ class MLClient:
         r = self._send("POST", "/explain", params=params, files=self._files(data, filename, content_type))
         keep = ("x-class", "x-class-index", "x-model-version")
         return r.content, {k: v for k, v in r.headers.items() if k.lower() in keep}
+
+    def candidate(self) -> dict:
+        """The retrained model waiting to be tested (Phase 5b), if any."""
+        return self._send("GET", "/candidate", timeout=SLOW_TIMEOUT_S).json()
+
+    def evaluate(self, photos: list[tuple[bytes, str, str]]) -> dict:
+        """Both models' answers for each photo (data, filename, content type), in order. The first call after a new
+        candidate arrives also loads it, so it may take a while."""
+        files = [("files", (n or "photo", data, ct or "application/octet-stream")) for data, n, ct in photos]
+        return self._send("POST", "/evaluate", files=files, timeout=SLOW_TIMEOUT_S).json()
 
     def model_info(self) -> dict:
         with self._lock:

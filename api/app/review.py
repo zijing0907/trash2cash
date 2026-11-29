@@ -268,66 +268,95 @@ def undo(scan: Scan, reviewer: User) -> None:
     scan.review_status = scan.reviewed_label = scan.reviewed_by_id = scan.reviewed_at = scan.review_note = None
 
 
+@dataclass(frozen=True)
+class Labelled:
+    """A donated photo with the label it trains or tests with."""
+
+    scan: Scan
+    label: str
+    source: str  # "reviewed", or "trusted, not reviewed"; ", set by the group's vote" when the vote overruled it
+    group: str
+    path: Path
+
+
+def sort_out(
+    groups: dict[str, list[Scan]], trust: dict[int, Trust], media_dir: Path, include_trusted: bool, holdout: bool
+) -> tuple[list[Labelled], Counter]:
+    """The photos with their labels, from the training groups (holdout=False) or the holdout groups (holdout=True),
+    and how many were left out, and why. Near copies are one item, so they get one label: the reviewed one, or the
+    group's vote when reviewers differ; a tie leaves the group out."""
+    out, skipped = [], Counter()
+    for key, members in groups.items():
+        if is_holdout(key) != holdout:
+            if not holdout:
+                skipped["kept back for testing (holdout)"] += len(members)
+            continue
+        reviewed = {final_label(s) for s in members if final_label(s)}
+        group_label = next(iter(reviewed)) if len(reviewed) == 1 else None
+        if len(reviewed) > 1:
+            group_label, _ = vote(members, trust)
+            if group_label is None:
+                skipped["near-identical photos whose reviewed labels tie"] += len(members)
+                continue
+        for s in members:
+            label, source = final_label(s), "reviewed"
+            if label is None and include_trusted and s.review_status is None and s.user_label:
+                t = trust.get(s.user_id) if s.user_id else None
+                if t and t.trusted:
+                    label, source = s.user_label, "trusted, not reviewed"
+            if s.review_status == ReviewStatus.rejected:
+                skipped["rejected by a reviewer"] += 1
+                continue
+            if label is None:
+                skipped["not reviewed yet"] += 1
+                continue
+            if group_label is not None and label != group_label:
+                label, source = group_label, f"{source}, set by the group's vote"
+            if label == OTHER:
+                skipped["something else (not one of the classes)"] += 1
+                continue
+            path = media_dir / s.photo_path
+            if not path.is_file():
+                skipped["photo file missing"] += 1
+                continue
+            out.append(Labelled(s, label, source, key, path))
+    return out, skipped
+
+
+def holdout_photos(db: Session, media_dir: Path) -> tuple[list[Labelled], Counter]:
+    """The reviewed photos kept back for testing a new model (Phase 5b). Only reviewed labels: a test needs them."""
+    scans = donated(db)
+    return sort_out(groups_of(scans), trust_by_user(scans), media_dir, include_trusted=False, holdout=True)
+
+
 def export_zip(db: Session, media_dir: Path, include_trusted: bool, now: datetime) -> tuple[bytes, dict]:
     """Training data: train/<class>/<scan id>.<ext> and labels.csv. Holdout groups, "other" items, rejected photos,
-    withdrawn photos and groups whose reviewed labels disagree are left out, and counted in README.txt."""
+    withdrawn photos and groups whose reviewed labels tie are left out, and counted in README.txt."""
     scans = donated(db)
-    trust = trust_by_user(scans)
-    groups = groups_of(scans)
-    rows, skipped = [], Counter()
+    photos, skipped = sort_out(groups_of(scans), trust_by_user(scans), media_dir, include_trusted, holdout=False)
+    rows = []
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for key, members in groups.items():
-            if is_holdout(key):
-                skipped["kept back for testing (holdout)"] += len(members)
-                continue
-            reviewed = {final_label(s) for s in members if final_label(s)}
-            # Near copies are one item, so one label: the reviewed one, or the group's vote when reviewers differ
-            group_label = next(iter(reviewed)) if len(reviewed) == 1 else None
-            if len(reviewed) > 1:
-                group_label, _ = vote(members, trust)
-                if group_label is None:
-                    skipped["near-identical photos whose reviewed labels tie"] += len(members)
-                    continue
-            for s in members:
-                label, source = final_label(s), "reviewed"
-                if label is None and include_trusted and s.review_status is None and s.user_label:
-                    t = trust.get(s.user_id) if s.user_id else None
-                    if t and t.trusted:
-                        label, source = s.user_label, "trusted, not reviewed"
-                if s.review_status == ReviewStatus.rejected:
-                    skipped["rejected by a reviewer"] += 1
-                    continue
-                if label is None:
-                    skipped["not reviewed yet"] += 1
-                    continue
-                if group_label is not None and label != group_label:
-                    label, source = group_label, f"{source}, set by the group's vote"
-                if label == OTHER:
-                    skipped["something else (not one of the classes)"] += 1
-                    continue
-                path = media_dir / s.photo_path
-                if not path.is_file():
-                    skipped["photo file missing"] += 1
-                    continue
-                name = f"train/{label}/{s.id}{path.suffix}"
-                z.write(path, name)
-                rows.append(
-                    {
-                        "file": name,
-                        "label": label,
-                        "source": source,
-                        "group": key,
-                        "scan_id": str(s.id),
-                        "user_label": s.user_label or "",
-                        "model_said": s.predicted_class,
-                        "model_confidence": f"{s.confidence:.4f}",
-                        "model_version": s.model_version,
-                        "dhash": s.dhash,
-                        "donated_at": as_utc(s.created_at).isoformat(),
-                        "demo": "yes" if s.is_demo else "no",
-                    }
-                )
+        for p in photos:
+            s = p.scan
+            name = f"train/{p.label}/{s.id}{p.path.suffix}"
+            z.write(p.path, name)
+            rows.append(
+                {
+                    "file": name,
+                    "label": p.label,
+                    "source": p.source,
+                    "group": p.group,
+                    "scan_id": str(s.id),
+                    "user_label": s.user_label or "",
+                    "model_said": s.predicted_class,
+                    "model_confidence": f"{s.confidence:.4f}",
+                    "model_version": s.model_version,
+                    "dhash": s.dhash,
+                    "donated_at": as_utc(s.created_at).isoformat(),
+                    "demo": "yes" if s.is_demo else "no",
+                }
+            )
         out = io.StringIO()
         fields = ["file", "label", "source", "group", "scan_id", "user_label", "model_said", "model_confidence",
                   "model_version", "dhash", "donated_at", "demo"]  # fmt: skip
