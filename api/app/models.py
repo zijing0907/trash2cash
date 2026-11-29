@@ -380,3 +380,21 @@ class HomePickup(Base):
     resident: Mapped[User] = relationship(foreign_keys=[resident_id])
     collector: Mapped[User | None] = relationship(foreign_keys=[collector_id])
     deposit: Mapped[Deposit | None] = relationship()
+
+
+class ModelCheck(Base):
+    """A retrained model tested against the served one on the holdout photos (Phase 5b). Kept, so the decision to
+    swap models, or not, has its evidence."""
+
+    __tablename__ = "model_checks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    current_version: Mapped[str] = mapped_column(String(80))
+    candidate_version: Mapped[str] = mapped_column(String(80))
+    photos: Mapped[int] = mapped_column(Integer)
+    verdict: Mapped[str] = mapped_column(String(20))  # pass, fail or not_enough
+    report: Mapped[dict] = mapped_column(JSON)  # scores, the rules and what each found, photos that changed
+
+    by: Mapped[User | None] = relationship()

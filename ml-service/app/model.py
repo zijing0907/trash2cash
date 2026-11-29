@@ -298,6 +298,18 @@ class WasteClassifier:
             "battery_warning": bool(battery >= self.battery_warn_at and not sure_battery),
         }
 
+    def score(self, im: Image.Image) -> dict:
+        """The app's answer for a photo, to compare two models on the same photos: the centre crop with the model's
+        own TTA setting and no zoom search, as a scan without zoom. No logging: a test runs hundreds of these."""
+        probs, _, _, _ = self.answer(im, zoom=False, tta=self.use_tta)
+        k = int(np.argmax(probs))
+        per_bin = bin_probs(probs, self.class_names, self.bins)
+        return {
+            "class": self.class_names[k],
+            "confidence": float(probs[k]),
+            "top_bin": max(per_bin, key=per_bin.__getitem__) if per_bin else None,
+        }
+
     def explain_png(self, im: Image.Image, class_idx: int | None = None, zoom: bool = False) -> tuple[bytes, int]:
         """Grad-CAM overlay as PNG bytes for the same photo and zoom setting as /predict: the centre crop, or with
         zoom the crop that best shows the answer (notebook 02). class_idx None = the class /predict answers.

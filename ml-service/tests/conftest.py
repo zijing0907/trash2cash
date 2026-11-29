@@ -104,6 +104,7 @@ def make_settings(model_dir: Path, model_key: str | None = None, **overrides) ->
         max_upload_bytes=1 * 1024 * 1024,
         max_image_pixels=4_000_000,
         inference_timeout_s=30.0,
+        candidate_dir=model_dir / "candidate",
     )
     values.update(overrides)
     return Settings(**values)

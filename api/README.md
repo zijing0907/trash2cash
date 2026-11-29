@@ -57,6 +57,8 @@ serve the web app and proxy `/api` here (no CORS needed).
 | `POST /api/review/{scan_id}`, `POST .../undo` | reviewer, admin | `{"decision": "accept" / "relabel" / "reject", "label", "note"}`; answers with what was saved (a relabel to the person's own label is an acceptance). The same reviewer can undo within 10 minutes |
 | `GET /api/review/{scan_id}/photo` | reviewer, admin | The donated photo |
 | `GET /api/review/export.zip?include_trusted=` | reviewer, admin | Training data: `train/<class>/` photos, `labels.csv` (label, where it came from, group) and a README. Holdout groups, ties, rejected and unreviewed photos are left out; `include_trusted=true` adds unreviewed labels from trusted people, marked as such |
+| `GET /api/admin/model` | admin | The served model, the candidate waiting in ml-service (if any), the reviewed holdout photos ready for a test (by item), the rule, and the last 10 tests |
+| `POST /api/admin/model/check`, `GET /api/admin/model/checks/{id}` | admin | Test the candidate: both models answer every holdout photo (in batches under ml-service's upload limit); scores, the rule and what each part found, and the photos the models disagree on. Kept in `model_checks`. 409 if there are no holdout photos or a model changed during the test |
 | `PUT /api/admin/streams/{key}`, `GET/POST/PUT /api/admin/rewards`, `GET /api/admin/staff`, `PUT /api/admin/users/{id}/role` | admin | Rates and prices, rewards, roles |
 
 Interactive docs: http://localhost:8000/api/docs.

@@ -574,6 +574,39 @@ One entry per milestone: what was chosen, the alternatives, and why.
   Splitting by group, not by photo, keeps near copies from landing on both sides.
 - **Demo login:** the seed adds `reviewer.demo@example.com`. There are no demo donated photos: the queue fills as
   people donate. The browser check used a few drawn test images donated through the app, not real photos.
-- **Not yet (5b):** the test that a retrained model beats the current one, and notebook 04, which retrains from
-  this zip.
+
+## Phase 5b: a retrained model must beat the current one (29 Nov 2026)
+
+### 11.5 The test, and who swaps
+- **Chose:** notebook 04 writes a *candidate* folder; the ML service loads it next to the served model but never
+  answers scans with it; on the admin page both models answer every reviewed holdout photo (centre crop, each
+  model's own TTA setting, no zoom: a scan as most people make it), and the API scores both against the reviewed
+  labels. A person then swaps the files by hand, with the commands the page shows after a pass. Automatic promotion
+  was left out on purpose: the test photos are few and come from the same few people, and a wrong model reaches
+  every resident, so the last step stays a decision.
+- **The rule (`api/app/gate.py`):** at least 30 test photos; macro F1 up by at least 1 point; accuracy not lower;
+  the right bin at least as often; no item with 5 or more test photos losing more than 10 points of recall; and a
+  full training run (notebook 04's `QUICK_RUN` exists to check the pipeline, so its model can never pass). Macro
+  F1 counts every item the same, so a model cannot win by getting better at plastic alone. Items with fewer than
+  5 test photos are listed as not judged rather than judged on two photos.
+- **Honest about size:** 30 photos is a floor, not a guarantee; a 1-point gain on 30 photos can be luck. The report
+  shows the counts per item and every photo the two models disagree on, so a person can see what changed. A
+  paired test with an interval (as notebook 03 did) needs a few hundred photos; it is worth adding once there are.
+- **Kept:** every test is stored (`model_checks`, migration 0010) with both versions, the scores, the rule and what
+  each part found, so a swap has its evidence. Every scan already stores the version that answered it.
+
+### 11.6 Notebook 04: continue training, carefully
+- **Chose:** continue training the served CNN-R rather than train from scratch: a few hundred photos are far too
+  few to learn 12 classes, but enough to adjust a model that knows them. Learning rate 1e-4 (a tenth of notebook
+  03's), batch normalisation frozen (its statistics came from tens of thousands of images), classes weighted
+  equally, notebook 03's augmentation (it is inside the saved model), early stopping on validation macro F1.
+- **Forgetting:** 200 original images per class can be mixed in (on by default; needs the Kaggle download), so the
+  model does not drift toward whatever residents happen to scan most. They may include notebook 01's test images,
+  so the candidate's `meta.json` carries no test scores of its own; the app's holdout test is the one that counts.
+- **Splits:** validation is chosen by group of near copies, by a hash, so the same zip always splits the same way
+  and no item is on both sides. The holdout never reaches the notebook at all.
+- **Checked:** run on a CPU with `QUICK_RUN` on the six drawn test images exported in the 5a check: it reads the
+  zip, trains two epochs, and writes a candidate that the ML service loads and the admin page tests. That run's
+  scores mean nothing and the page refuses it. For the browser check, 150 more drawn test images were donated and
+  reviewed so that 31 landed in the holdout; the quick-run candidate failed, as it must. No real photos yet.
 

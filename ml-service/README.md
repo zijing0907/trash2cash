@@ -24,8 +24,14 @@ photo bytes ─► open_photo (EXIF fix, RGB, checks) ─► centre crop 128×12
 | `GET /model` | Classes, bins, threshold, test metrics and version, all from `meta.json` |
 | `POST /predict` (form field `file`; query `zoom`, `tta`) | `model_version`, `top3`, `bin`, `confidence`, `unsure`, `threshold`, `crop_box`, `zoomed`, all `probs`, `dhash`, `latency_ms`; the bin-level answer `top_bin`, `bin_confidence`, `bin_unsure`; `battery_chance`, `battery_warning` |
 | `POST /explain` (form field `file`; query `class_index`, `zoom`) | Grad-CAM overlay as a PNG (`X-Class`, `X-Model-Version` headers) |
+| `GET /candidate` | The retrained model waiting in `models/candidate/` (notebook 04), if any: version, whether it has the same classes, what notebook 04 recorded (`retrained`), `quick_run`, or why it could not be loaded. It is never used for scans |
+| `POST /evaluate` (form field `files`, up to 64) | Each photo answered by the served model and by the candidate (`class`, `confidence`, `top_bin`), as a scan without zoom; an unreadable photo gets `error` instead. The main API scores the answers against reviewed labels (Phase 5b) |
 
 Interactive docs: http://localhost:8001/docs once the service runs.
+
+The candidate folder is `models/candidate/` (set `CANDIDATE_DIR` to move it). The service loads it on first use and
+again whenever its files change, so a new candidate needs no restart when running from a checkout; in Docker the
+folder is copied into the image, so rebuild (`docker compose up -d --build ml-service`).
 
 Errors always look like `{"detail": {"code": "...", "message": "..."}}`:
 
@@ -35,6 +41,8 @@ Errors always look like `{"detail": {"code": "...", "message": "..."}}`:
 | 413 | `image_too_large` | More pixels than `MAX_IMAGE_MEGAPIXELS` (default 60) |
 | 415 | `unsupported_format` | Not a JPEG, PNG, WebP, BMP or HEIC image (checked on the decoded file, not its name) |
 | 422 | `corrupt_image`, `empty_file`, `bad_class_index` | Damaged or empty file, or a class index out of range |
+| 422 | `too_many_photos` | More than 64 photos sent to `/evaluate` at once |
+| 409 | `no_candidate`, `candidate_classes_differ` | `/evaluate` with no loadable candidate, or one with different classes |
 | 504 | `timeout` | Prediction took longer than `INFERENCE_TIMEOUT_S` (default 30) |
 
 ## Try it

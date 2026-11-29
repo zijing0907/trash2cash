@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, PenLine, SkipForward, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 
 import { BinBadge } from "../components/BinBadge";
 import { RoleGate } from "../components/RoleGate";
@@ -9,7 +10,7 @@ import { Button, ErrorNote } from "../components/ui";
 import { LabelPicker } from "../features/scan/LabelPicker";
 import { api, exportUrl, reviewPhotoUrl } from "../lib/api";
 import { dateTime } from "../lib/format";
-import { useModelInfo } from "../lib/hooks";
+import { useMe, useModelInfo } from "../lib/hooks";
 import { percent } from "../lib/image";
 import { classInfo, OTHER_LABEL } from "../lib/recycling";
 import { useToast } from "../lib/toast";
@@ -292,6 +293,7 @@ function ReviewCard(props: {
 
 function Ready({ s }: { s: ReviewStats }) {
   const [withTrusted, setWithTrusted] = useState(false);
+  const { data: me } = useMe();
   const rows = Object.entries(s.ready_by_class);
   return (
     <section className="account__section" aria-labelledby="ready-head">
@@ -328,6 +330,11 @@ function Ready({ s }: { s: ReviewStats }) {
           A zip of photos in a folder per item, a labels.csv saying where each came from, and a README. It holds
           people’s photos: keep it private. Notebook 04 retrains the model from it.
         </p>
+        {me?.role === "admin" && (
+          <Link to="/admin/model" className="link">
+            Test a retrained model
+          </Link>
+        )}
       </div>
     </section>
   );

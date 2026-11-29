@@ -12,9 +12,9 @@ need a pickup.
 > with bin-level answers and the battery warning (Phase 2), and the drop-off map with pickup jobs for collectors
 > (Phase 4), "bin full" reports with a forecast that corrects itself (Phase 6a), and home pickup requests
 > (Phase 6b), the community page with what people find confusing (Phase 7), animations and ease of use (Phase 8),
-> and a review queue for donated photos with a training-data download (Phase 5a). Next: a test that a retrained
-> model beats the current one, and the retraining notebook (Phase 5b); then the model in the browser and a public
-> link. Bahasa Melayu is set aside for now.
+> a review queue for donated photos with a training-data download (Phase 5a), and retraining from those photos
+> with a test the new model must pass before it replaces the old one (Phase 5b). Next: the model in the browser and
+> a public link. Bahasa Melayu is set aside for now.
 
 ## What works today
 
@@ -64,6 +64,11 @@ need a pickup.
   wrong come first: near copies that disagree, a label against a sure model, people often corrected. People whose
   labels reviewers keep confirming become trusted. The checked photos download as a zip of training data, minus
   one group of near copies in five, kept back to test a new model fairly.
+- **Retraining that has to earn its place:** notebook 04 continues training the model on the reviewed photos and
+  writes a candidate. On the admin page *Retrain the model*, both models answer every photo kept back for testing;
+  the candidate passes only if it is better overall, gets the bin right at least as often, and no item with enough
+  photos gets much worse. The page lists each rule with what it found and the photos the models disagree on, and
+  shows the swap commands only after a pass. Every test is kept.
 
 ## Origin
 
@@ -168,6 +173,8 @@ logs are in [`ml/results/`](ml/results/).
 - **Not measured yet:** accuracy on our own phone photos (notebook 02, part 4, has no photos yet). That is the
   number that matters most for real use.
 - **Limits:** one item per photo; 12 classes only; it cannot tell whether a container is clean or which plastic it is.
+- **Retraining:** a retrained model replaces CNN-R only after it beats it on reviewed donated photos that neither has
+  trained on (`docs/decisions.md` 11.5). None has yet: there are no real donated photos so far.
 
 ## Acknowledgements
 

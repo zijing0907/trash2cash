@@ -6,3 +6,5 @@ tests/
 .ruff_cache/
 models/*.zip
 models/best_fcnn*.keras
+# The model a swap replaced: kept on disk to undo the swap, not served
+models/previous/

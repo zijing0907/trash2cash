@@ -17,9 +17,14 @@ export function AdminSetupPage() {
       <div className="container app">
         <header className="app__head app__head--row">
           <h1>Setup</h1>
-          <Link to="/admin" className="link">
-            Back to the pickup board
-          </Link>
+          <span className="app__links">
+            <Link to="/admin/model" className="link">
+              Retrain the model
+            </Link>
+            <Link to="/admin" className="link">
+              Back to the pickup board
+            </Link>
+          </span>
         </header>
         <Points />
         <Rates />
@@ -44,14 +49,15 @@ function Points() {
     onSuccess: () => {
       setEditing(null);
       setForm(NO_POINT);
-      for (const key of [["admin", "points"], ["drop-points"], ["admin", "board"]]) void qc.invalidateQueries({ queryKey: key });
+      for (const key of [["admin", "points"], ["drop-points"], ["admin", "board"]])
+        void qc.invalidateQueries({ queryKey: key });
     },
   });
   function edit(p: DropPointAdmin) {
     setEditing(p);
     setProblem(null);
     setForm({ name: p.name, address: p.address, coords: `${p.lat}, ${p.lng}`, active: p.active,
-              bins: Object.fromEntries(p.bins.map((b) => [b.stream_key, String(b.capacity_kg)])) });  // prettier-ignore
+              bins: Object.fromEntries(p.bins.map((b) => [b.stream_key, String(b.capacity_kg)])) }); // prettier-ignore
   }
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -59,18 +65,28 @@ function Points() {
     const bins = Object.entries(form.bins)
       .filter(([, v]) => v.trim() !== "")
       .map(([stream_key, v]) => ({ stream_key, capacity_kg: Math.round(Number(v)) }));
-    if (!coords) return setProblem("Paste the map position as two numbers, latitude then longitude, e.g. 4.3375, 101.1436.");
+    if (!coords)
+      return setProblem("Paste the map position as two numbers, latitude then longitude, e.g. 4.3375, 101.1436.");
     if (!bins.length) return setProblem("Give at least one bin a size in kg.");
     if (bins.some((b) => !(b.capacity_kg > 0))) return setProblem("Bin sizes must be whole numbers of kg above 0.");
     setProblem(null);
-    save.mutate({ name: form.name.trim(), address: form.address.trim(), lat: coords[0], lng: coords[1], active: form.active, bins });
+    save.mutate({
+      name: form.name.trim(),
+      address: form.address.trim(),
+      lat: coords[0],
+      lng: coords[1],
+      active: form.active,
+      bins,
+    });
   }
   return (
     <section className="account__section" aria-labelledby="points-head">
       <h2 id="points-head">Drop-off points</h2>
       {points.isPending && <Spinner label="Loading drop-off points…" />}
       {points.error && <ErrorNote onRetry={() => void points.refetch()}>{points.error.message}</ErrorNote>}
-      {points.data && points.data.length === 0 && <p className="empty">No drop-off points yet. Add the first one below.</p>}
+      {points.data && points.data.length === 0 && (
+        <p className="empty">No drop-off points yet. Add the first one below.</p>
+      )}
       {points.data && points.data.length > 0 && (
         <table className="table">
           <thead>
@@ -117,18 +133,36 @@ function Points() {
         <h3>{editing ? `Edit ${editing.name}` : "Add a drop-off point"}</h3>
         <label className="field">
           <span>Name</span>
-          <input className="input" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input
+            className="input"
+            required
+            maxLength={80}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
         </label>
         <label className="field">
           <span>Address or where to find it</span>
-          <input className="input" required maxLength={200} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          <input
+            className="input"
+            required
+            maxLength={200}
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
         </label>
         <label className="field">
           <span>Map position (latitude, longitude)</span>
-          <input className="input" inputMode="decimal" value={form.coords} placeholder="4.3375, 101.1436"
-                 onChange={(e) => setForm({ ...form, coords: e.target.value })} />
+          <input
+            className="input"
+            inputMode="decimal"
+            value={form.coords}
+            placeholder="4.3375, 101.1436"
+            onChange={(e) => setForm({ ...form, coords: e.target.value })}
+          />
           <small className="field__help">
-            Click the place on the map, or paste its coordinates from Google Maps or OpenStreetMap (right-click the place).
+            Click the place on the map, or paste its coordinates from Google Maps or OpenStreetMap (right-click the
+            place).
           </small>
         </label>
         <MapView
@@ -139,7 +173,11 @@ function Points() {
           onPick={([lat, lng]) => setForm((f) => ({ ...f, coords: `${lat.toFixed(5)}, ${lng.toFixed(5)}` }))}
         />
         <label className="check">
-          <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={form.active}
+            onChange={(e) => setForm({ ...form, active: e.target.checked })}
+          />
           Open (residents can see it and staff can weigh deposits there)
         </label>
         <fieldset className="bins-fieldset">
@@ -148,9 +186,14 @@ function Points() {
             <label key={st.key} className="bin-size">
               <BinBadge bin={st.key} />
               <span className="muted small-print">{st.name}</span>
-              <input className="input input--num" inputMode="numeric" value={form.bins[st.key] ?? ""}
-                     onChange={(e) => setForm({ ...form, bins: { ...form.bins, [st.key]: e.target.value } })}
-                     aria-label={`Size of the ${st.name.toLowerCase()} bin in kg`} placeholder="kg" />
+              <input
+                className="input input--num"
+                inputMode="numeric"
+                value={form.bins[st.key] ?? ""}
+                onChange={(e) => setForm({ ...form, bins: { ...form.bins, [st.key]: e.target.value } })}
+                aria-label={`Size of the ${st.name.toLowerCase()} bin in kg`}
+                placeholder="kg"
+              />
             </label>
           ))}
         </fieldset>
@@ -160,7 +203,14 @@ function Points() {
             {editing ? "Save drop-off point" : "Add drop-off point"}
           </Button>
           {editing && (
-            <Button variant="quiet" onClick={() => { setEditing(null); setForm(NO_POINT); setProblem(null); }}>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setEditing(null);
+                setForm(NO_POINT);
+                setProblem(null);
+              }}
+            >
               Cancel
             </Button>
           )}
@@ -224,12 +274,22 @@ function RateRow({ stream }: { stream: Stream }) {
         <span className="muted small-print"> {stream.name}</span>
       </td>
       <td>
-        <input className="input input--num" inputMode="numeric" value={points} onChange={(e) => setPoints(e.target.value)}
-               aria-label={`Points per kg for ${stream.name}`} />
+        <input
+          className="input input--num"
+          inputMode="numeric"
+          value={points}
+          onChange={(e) => setPoints(e.target.value)}
+          aria-label={`Points per kg for ${stream.name}`}
+        />
       </td>
       <td>
-        <input className="input input--num" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)}
-               aria-label={`Buy-back price per kg for ${stream.name}`} />
+        <input
+          className="input input--num"
+          inputMode="decimal"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          aria-label={`Buy-back price per kg for ${stream.name}`}
+        />
       </td>
       <td>
         <Button small variant="secondary" onClick={() => save.mutate()} busy={save.isPending} disabled={!changed}>
@@ -267,7 +327,7 @@ function Rewards() {
   function edit(r: Reward) {
     setEditing(r);
     setForm({ name: r.name, description: r.description, cost_points: String(r.cost_points),
-              stock: r.stock === null ? "" : String(r.stock), active: r.active });  // prettier-ignore
+              stock: r.stock === null ? "" : String(r.stock), active: r.active }); // prettier-ignore
   }
   return (
     <section className="account__section" aria-labelledby="rewards-head">
@@ -280,8 +340,12 @@ function Rewards() {
           <thead>
             <tr>
               <th scope="col">Reward</th>
-              <th scope="col" className="num">Cost</th>
-              <th scope="col" className="num">Left</th>
+              <th scope="col" className="num">
+                Cost
+              </th>
+              <th scope="col" className="num">
+                Left
+              </th>
               <th scope="col">Shown</th>
               <th scope="col">
                 <span className="visually-hidden">Edit</span>
@@ -318,22 +382,48 @@ function Rewards() {
         <h3>{editing ? `Edit ${editing.name}` : "Add a reward"}</h3>
         <label className="field">
           <span>Name</span>
-          <input className="input" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input
+            className="input"
+            required
+            maxLength={80}
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
         </label>
         <label className="field">
           <span>How to collect it</span>
-          <input className="input" maxLength={200} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <input
+            className="input"
+            maxLength={200}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
         </label>
         <label className="field">
           <span>Cost in points</span>
-          <input className="input" required inputMode="numeric" value={form.cost_points} onChange={(e) => setForm({ ...form, cost_points: e.target.value })} />
+          <input
+            className="input"
+            required
+            inputMode="numeric"
+            value={form.cost_points}
+            onChange={(e) => setForm({ ...form, cost_points: e.target.value })}
+          />
         </label>
         <label className="field">
           <span>How many (empty for no limit)</span>
-          <input className="input" inputMode="numeric" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
+          <input
+            className="input"
+            inputMode="numeric"
+            value={form.stock}
+            onChange={(e) => setForm({ ...form, stock: e.target.value })}
+          />
         </label>
         <label className="check">
-          <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={form.active}
+            onChange={(e) => setForm({ ...form, active: e.target.checked })}
+          />
           Show it to residents
         </label>
         {save.error && <ErrorNote>{save.error.message}</ErrorNote>}
@@ -342,7 +432,13 @@ function Rewards() {
             {editing ? "Save reward" : "Add reward"}
           </Button>
           {editing && (
-            <Button variant="quiet" onClick={() => { setEditing(null); setForm(EMPTY); }}>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setEditing(null);
+                setForm(EMPTY);
+              }}
+            >
               Cancel
             </Button>
           )}
@@ -369,7 +465,12 @@ function StaffRoles() {
       >
         <label className="field">
           <span>Find someone by e-mail or name</span>
-          <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Leave empty to list staff" />
+          <input
+            className="input"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Leave empty to list staff"
+          />
         </label>
         <Button type="submit" variant="secondary">
           Search
@@ -417,7 +518,12 @@ function StaffRow({ user, points }: { user: Staff; points: DropPoint[] }) {
         <span className="muted small-print">{user.email}</span>
       </td>
       <td>
-        <select className="input" value={role} onChange={(e) => setRole(e.target.value)} aria-label={`Role of ${user.display_name}`}>
+        <select
+          className="input"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          aria-label={`Role of ${user.display_name}`}
+        >
           <option value="resident">Resident</option>
           <option value="operator">Operator</option>
           <option value="admin">Admin</option>
@@ -426,8 +532,13 @@ function StaffRow({ user, points }: { user: Staff; points: DropPoint[] }) {
         </select>
       </td>
       <td>
-        <select className="input" value={point} onChange={(e) => setPoint(e.target.value)} disabled={role === "resident" || role === "collector" || role === "reviewer"}
-                aria-label={`Drop-off point of ${user.display_name}`}>
+        <select
+          className="input"
+          value={point}
+          onChange={(e) => setPoint(e.target.value)}
+          disabled={role === "resident" || role === "collector" || role === "reviewer"}
+          aria-label={`Drop-off point of ${user.display_name}`}
+        >
           <option value="">None</option>
           {points.map((p) => (
             <option key={p.id} value={p.id}>

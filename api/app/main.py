@@ -22,6 +22,7 @@ from .routers import (
     community,
     home,
     meta,
+    model_check,
     operator,
     public_map,
     reports,
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
     api.include_router(home.router)
     api.include_router(community.router)
     api.include_router(review.router)
+    api.include_router(model_check.router)
     app.include_router(api)
     return app
 

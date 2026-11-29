@@ -22,8 +22,8 @@ export function ModelPage() {
       <header className="container doc-hero">
         <h1>How the model works</h1>
         <p className="lead">
-          A convolutional neural network trained from random weights (no pretrained models) for UECS2523 Applied
-          Machine Learning. Everything on this page about the running model comes live from its own export file.
+          A convolutional neural network trained from random weights (no pretrained models) for UECS2523 Applied Machine
+          Learning. Everything on this page about the running model comes live from its own export file.
         </p>
         {model && (
           <dl className="version">
@@ -61,6 +61,13 @@ export function ModelPage() {
       {model && (
         <section className="container" aria-label="Test results">
           {model.quick_run && <ErrorNote>Test export (2 epochs): these numbers are not meaningful.</ErrorNote>}
+          {model.retrained && (
+            <p className="lead">
+              Retrained on {model.retrained.date} from {model.retrained.photos} donated photos that a reviewer checked.
+              Before it went live it was tested against the model it replaced on reviewed photos neither had trained on,
+              and did better. The dataset test scores belong to the earlier model, so they are not shown.
+            </p>
+          )}
           <dl className="metrics">
             {Object.keys(METRICS)
               .filter((k) => k in model.metrics)
@@ -85,8 +92,8 @@ export function ModelPage() {
             )}
           </dl>
           <p className="small-print muted metrics__note">
-            Test metrics are on the held-out test split of the dataset (photos never used for training or tuning).
-            Real phone photos are harder than dataset photos, so expect lower accuracy in daily use.
+            Test metrics are on the held-out test split of the dataset (photos never used for training or tuning). Real
+            phone photos are harder than dataset photos, so expect lower accuracy in daily use.
           </p>
         </section>
       )}
@@ -96,8 +103,8 @@ export function ModelPage() {
         <ol className="pipeline">
           <Step title="Photo">Rotation fixed from EXIF, transparency turned white, converted to RGB.</Step>
           <Step title="Centre square">
-            Cropped to the centre square and resized to {model?.img_size ?? 128}×{model?.img_size ?? 128} pixels, as
-            in training. Optionally, zoom search tries about 20 crops.
+            Cropped to the centre square and resized to {model?.img_size ?? 128}×{model?.img_size ?? 128} pixels, as in
+            training. Optionally, zoom search tries about 20 crops.
           </Step>
           <Step title="CNN">
             4 blocks of two 3×3 convolutions with batch norm, then global average pooling and a dense layer.
@@ -157,7 +164,9 @@ export function ModelPage() {
               The robust version also pastes objects onto new backgrounds, adds real-world photos from other datasets,
               and shrinks and moves objects, to weaken the “white background = battery” shortcut found in the data.
             </li>
-            <li>Compared against fully-connected networks with paired statistical tests (McNemar, bootstrap intervals).</li>
+            <li>
+              Compared against fully-connected networks with paired statistical tests (McNemar, bootstrap intervals).
+            </li>
           </ul>
         </div>
         <div>
@@ -169,19 +178,23 @@ export function ModelPage() {
               else”.
             </li>
             <li>It cannot tell whether a container is clean, or which plastic type it is.</li>
-            <li>Trained mostly on tidy photos. Cluttered real-life scenes are harder; that’s why it says “not sure”.</li>
-            <li>With zoom search, the answer blends the whole photo with the five crops the model was surest about, so it leans a little optimistic.</li>
+            <li>
+              Trained mostly on tidy photos. Cluttered real-life scenes are harder; that’s why it says “not sure”.
+            </li>
+            <li>
+              With zoom search, the answer blends the whole photo with the five crops the model was surest about, so it
+              leans a little optimistic.
+            </li>
           </ul>
         </div>
         <p className="credits">
-        Credits: Benjamin Thio Zi Liang, Chew Zi Jing and Jeremy Gabriel Lee Ji Hin (UECS2523). Data: Garbage
-        Classification (mostafaabla, Kaggle), RealWaste (Single et al., 2023), Garbage Classification v2 (sumn2u).{" "}
-        <a href="/api/docs" className="link">
-          API docs
-        </a>
+          Credits: Benjamin Thio Zi Liang, Chew Zi Jing and Jeremy Gabriel Lee Ji Hin (UECS2523). Data: Garbage
+          Classification (mostafaabla, Kaggle), RealWaste (Single et al., 2023), Garbage Classification v2 (sumn2u).{" "}
+          <a href="/api/docs" className="link">
+            API docs
+          </a>
         </p>
       </section>
-
     </>
   );
 }

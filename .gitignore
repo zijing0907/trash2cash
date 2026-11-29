@@ -22,6 +22,10 @@ dist/
 # zipped export stay out of git; best_cnn*.keras and meta.json are committed.
 ml-service/models/best_fcnn*.keras
 ml-service/models/*.zip
+# A retrained model waiting to be tested (notebook 04); it goes into the Docker image, never into git
+ml-service/models/candidate/
+# The model a swap replaced (docs/decisions.md 11.5); copy it back to undo
+ml-service/models/previous/
 
 # Editors and OS
 .vscode/

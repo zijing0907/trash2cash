@@ -16,3 +16,17 @@ to force the plain CNN.
 
 `meta.json` is the single source of truth for class names, image size, bins, "not sure" thresholds,
 the Grad-CAM layer and test metrics. The service never hard-codes these.
+
+## Retrained models (Phase 5b)
+
+Notebook 04 (`ml/notebooks/04_retrain_from_reviews.ipynb`) continues training CNN-R on donated photos a reviewer
+checked, and writes a `candidate/` folder in the same format: `meta.json` + `best_cnn_robust.keras`.
+
+| Folder | What | In git? |
+|---|---|---|
+| `candidate/` | The retrained model waiting to be tested. The service never answers scans with it; the admin page *Retrain the model* tests it against the served model on reviewed photos neither has trained on | no |
+| `previous/` | The model a swap replaced, to copy back if needed | no |
+
+The admin page shows the commands for the swap once a test passes. The candidate's `meta.json` carries no `test_*`
+scores (they belonged to the old model); it records what notebook 04 did under `retrained` instead.
+
