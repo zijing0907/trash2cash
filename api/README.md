@@ -53,6 +53,10 @@ serve the web app and proxy `/api` here (no CORS needed).
 | `GET /api/admin/home-pickups` | admin | Open pickups and the last two weeks' |
 | `GET /api/community` | anyone | This month's weighed-in totals, the last 8 weeks, by drop-off point (and home pickups) and by bin |
 | `GET /api/community/confusion?point_id=` | anyone | From 90 days of signed-in scans: items asked about most, model/people disagreements, "something else"; rows need 3 different people |
+| `GET /api/review/queue?limit=` | reviewer, admin | Donated photos not yet reviewed, the most suspicious first (with why: flags), each with its group of near-identical photos and their weighted vote, and the author's trust; plus the figures for the page |
+| `POST /api/review/{scan_id}`, `POST .../undo` | reviewer, admin | `{"decision": "accept" / "relabel" / "reject", "label", "note"}`; answers with what was saved (a relabel to the person's own label is an acceptance). The same reviewer can undo within 10 minutes |
+| `GET /api/review/{scan_id}/photo` | reviewer, admin | The donated photo |
+| `GET /api/review/export.zip?include_trusted=` | reviewer, admin | Training data: `train/<class>/` photos, `labels.csv` (label, where it came from, group) and a README. Holdout groups, ties, rejected and unreviewed photos are left out; `include_trusted=true` adds unreviewed labels from trusted people, marked as such |
 | `PUT /api/admin/streams/{key}`, `GET/POST/PUT /api/admin/rewards`, `GET /api/admin/staff`, `PUT /api/admin/users/{id}/role` | admin | Rates and prices, rewards, roles |
 
 Interactive docs: http://localhost:8000/api/docs.
