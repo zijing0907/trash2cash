@@ -11,8 +11,10 @@ need a pickup.
 > pickup board (Milestone 4), voucher collection and drop-off point setup (Phase 1), the live camera scan
 > with bin-level answers and the battery warning (Phase 2), and the drop-off map with pickup jobs for collectors
 > (Phase 4), "bin full" reports with a forecast that corrects itself (Phase 6a), and home pickup requests
-> (Phase 6b), and the community page with what people find confusing (Phase 7). Next: animations and UI polish,
-> then the model in the browser and a public link. Bahasa Melayu is set aside for now.
+> (Phase 6b), the community page with what people find confusing (Phase 7), animations and ease of use (Phase 8),
+> and a review queue for donated photos with a training-data download (Phase 5a). Next: a test that a retrained
+> model beats the current one, and the retraining notebook (Phase 5b); then the model in the browser and a public
+> link. Bahasa Melayu is set aside for now.
 
 ## What works today
 
@@ -56,6 +58,12 @@ need a pickup.
   person. Below it, what people find confusing: the items asked about most, where people and the model disagreed,
   and how often an item was none of the 12 kinds, for every place or for the residents of one. A row shows only
   once three different people are in it.
+- **Review of donated photos, before they train anything:** a reviewer sees one donated photo at a time with what
+  the person said, what the model said, near-identical photos and how they vote, and the person's record, and
+  accepts, changes the label or rejects it (keys A, L, R; S skips; Undo for 10 minutes). Photos most likely to be
+  wrong come first: near copies that disagree, a label against a sure model, people often corrected. People whose
+  labels reviewers keep confirming become trusted. The checked photos download as a zip of training data, minus
+  one group of near copies in five, kept back to test a new model fairly.
 
 ## Origin
 
@@ -112,9 +120,9 @@ labelled as demo data in the app). In a second terminal:
 docker compose exec api python -m app.cli seed-demo
 ```
 
-Then log in as `admin.demo@example.com`, `operator1.demo@example.com`, `collector1.demo@example.com` or
-`resident01.demo@example.com`, password `demo-password`. Running `seed-demo` again on an older demo adds the
-collectors. For a real setup, create the first admin instead:
+Then log in as `admin.demo@example.com`, `operator1.demo@example.com`, `collector1.demo@example.com`,
+`reviewer.demo@example.com` or `resident01.demo@example.com`, password `demo-password`. Running `seed-demo` again
+on an older demo adds the collectors and the reviewer. For a real setup, create the first admin instead:
 
 ```bash
 docker compose exec api python -m app.cli create-user --email you@example.com --name "Your name" --role admin
