@@ -36,6 +36,10 @@ export const routes = [
         path: "admin/setup",
         lazy: () => import("./pages/AdminSetupPage").then((m) => ({ Component: m.AdminSetupPage })),
       },
+      {
+        path: "admin/model",
+        lazy: () => import("./pages/AdminModelPage").then((m) => ({ Component: m.AdminModelPage })),
+      },
       { path: "login", element: <LoginPage /> },
       { path: "signup", element: <SignupPage /> },
       { path: "*", element: <NotFoundPage /> },

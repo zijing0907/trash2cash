@@ -15,6 +15,8 @@ import type {
   PointsPage,
   Redemption,
   ResidentLookup,
+  ModelCheck,
+  ModelOverview,
   ReviewDone,
   ReviewQueue,
   Reward,
@@ -142,6 +144,11 @@ export const api = {
   review: (scanId: string, body: { decision: "accept" | "relabel" | "reject"; label?: string; note?: string }) =>
     request<ReviewDone>(`/review/${scanId}`, json("POST", body)),
   undoReview: (scanId: string) => request<{ scan_id: string }>(`/review/${scanId}/undo`, { method: "POST" }),
+
+  // Testing a retrained model against the served one (Phase 5b)
+  modelOverview: () => request<ModelOverview>("/admin/model"),
+  modelCheck: (id: number) => request<ModelCheck>(`/admin/model/checks/${id}`),
+  runModelCheck: () => request<ModelCheck>("/admin/model/check", { method: "POST" }),
 
   // The community page (Phase 7)
   community: () => request<Community>("/community"),

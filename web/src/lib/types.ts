@@ -69,6 +69,21 @@ export interface ModelInfo {
   dataset: string | null;
   quick_run: boolean;
   preprocessing: string | null;
+  /** Set when notebook 04 retrained this model from reviewed photos */
+  retrained?: Retrained | null;
+}
+
+/** What notebook 04 records about a retrained model */
+export interface Retrained {
+  date: string;
+  base_version: string;
+  photos: number;
+  val_photos: number;
+  replay_photos: number;
+  epochs: number;
+  by_class?: Record<string, number>;
+  val_macro_f1_before?: number;
+  val_macro_f1_after?: number;
 }
 
 export interface ScanPage {
@@ -481,4 +496,73 @@ export interface ReviewQueue {
   stats: ReviewStats;
   items: ReviewItem[];
   waiting: number;
+}
+
+// ---- Testing a retrained model (Phase 5b) ----
+
+export interface CandidateInfo {
+  present: boolean;
+  problem: string | null;
+  run?: string | null;
+  version?: string | null;
+  same_classes?: boolean | null;
+  same_file?: boolean | null;
+  retrained?: Retrained | null;
+  quick_run?: boolean;
+}
+
+export interface ModelScores {
+  accuracy: number;
+  macro_f1: number;
+  bin_accuracy: number;
+  recall: Record<string, number>;
+}
+
+export type GateRule =
+  | { rule: "photos"; ok: boolean; found: number; need: number }
+  | { rule: "macro_f1"; ok: boolean; current: number; candidate: number; need: number }
+  | { rule: "accuracy" | "bin_accuracy"; ok: boolean; current: number; candidate: number }
+  | {
+      rule: "classes";
+      ok: boolean;
+      judged: string[];
+      dropped: { class: string; photos: number; current: number; candidate: number }[];
+      need: number;
+      too_few: string[];
+      min_photos: number;
+    }
+  | { rule: "full_run"; ok: boolean };
+
+export type Verdict = "pass" | "fail" | "not_enough";
+
+export interface ModelCheckSummary {
+  id: number;
+  created_at: string;
+  by: string | null;
+  current_version: string;
+  candidate_version: string;
+  photos: number;
+  verdict: Verdict;
+}
+
+export interface ModelCheck extends ModelCheckSummary {
+  report: {
+    current: ModelScores;
+    candidate: ModelScores;
+    support: Record<string, number>;
+    rules: GateRule[];
+    unreadable: number;
+    fixed: number;
+    broken: number;
+    changed: { scan_id: string; label: string; current: string; candidate: string; fixed: boolean }[];
+    candidate_info: { run?: string | null; retrained?: Retrained | null; quick_run?: boolean; same_file?: boolean };
+  };
+}
+
+export interface ModelOverview {
+  current: { version: string; run: string; metrics: Record<string, number> };
+  candidate: CandidateInfo;
+  holdout: { photos: number; by_class: Record<string, number>; skipped: Record<string, number> };
+  rule: { min_photos: number; min_gain: number; min_class_photos: number; max_class_drop: number };
+  checks: ModelCheckSummary[];
 }
