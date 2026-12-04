@@ -20,10 +20,11 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    model_dir = Path(os.getenv("MODEL_DIR") or DEFAULT_MODEL_DIR)
     return Settings(
-        model_dir=Path(os.getenv("MODEL_DIR") or DEFAULT_MODEL_DIR),
+        model_dir=model_dir,
         model_key=os.getenv("MODEL_KEY") or None,
-        candidate_dir=Path(os.getenv("CANDIDATE_DIR") or (os.getenv("MODEL_DIR") or DEFAULT_MODEL_DIR) / "candidate"),
+        candidate_dir=Path(os.getenv("CANDIDATE_DIR") or model_dir / "candidate"),
         max_upload_bytes=int(float(os.getenv("MAX_UPLOAD_MB", "8")) * 1024 * 1024),
         max_image_pixels=int(float(os.getenv("MAX_IMAGE_MEGAPIXELS", "60")) * 1_000_000),
         inference_timeout_s=float(os.getenv("INFERENCE_TIMEOUT_S", "30")),
