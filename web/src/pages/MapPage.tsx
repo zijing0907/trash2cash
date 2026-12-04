@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Check, Flag, LocateFixed } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 
 import { BinBadge } from "../components/BinBadge";
 import { FillBar } from "../components/FillBar";
@@ -29,7 +29,15 @@ function outlook(b: MapBin): string {
 export function MapPage() {
   const map = useQuery({ queryKey: ["map"], queryFn: api.dropOffMap, refetchInterval: 5 * 60_000 });
   const position = useMyPosition();
-  const [selected, setSelected] = useState<number | null>(null);
+  // A link can open the map on one place (/map?point=3), as the scan result's "See it on the map" does
+  const [params] = useSearchParams();
+  const [selected, setSelected] = useState<number | null>(() => Number(params.get("point")) || null);
+  const loaded = !!map.data;
+  useEffect(() => {
+    if (loaded && selected !== null) document.getElementById(`point-${selected}`)?.scrollIntoView({ block: "nearest" });
+    // Only once the places are there; later choices scroll themselves
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
 
   // Alphabetical, or nearest first once the person shares where they are
   const points = useMemo(() => {
@@ -93,7 +101,15 @@ export function MapPage() {
             />
             <ol className="places">
               {points.map((p, i) => (
-                <Place key={p.id} n={i + 1} i={i} point={p} distance={p.km} selected={p.id === selected} onSelect={choose} />
+                <Place
+                  key={p.id}
+                  n={i + 1}
+                  i={i}
+                  point={p}
+                  distance={p.km}
+                  selected={p.id === selected}
+                  onSelect={choose}
+                />
               ))}
             </ol>
           </div>

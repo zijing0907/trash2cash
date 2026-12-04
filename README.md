@@ -13,8 +13,9 @@ need a pickup.
 > (Phase 4), "bin full" reports with a forecast that corrects itself (Phase 6a), and home pickup requests
 > (Phase 6b), the community page with what people find confusing (Phase 7), animations and ease of use (Phase 8),
 > a review queue for donated photos with a training-data download (Phase 5a), and retraining from those photos
-> with a test the new model must pass before it replaces the old one (Phase 5b). Next: the model in the browser and
-> a public link. Bahasa Melayu is set aside for now.
+> with a test the new model must pass before it replaces the old one (Phase 5b), and polish: where to take a scanned
+> item, each role's own first screen, password reset, and downloading or deleting your data (Phase 9a). Next: your
+> impact and notifications (Phase 9b), then the model in the browser and a public link. Bahasa Melayu is set aside.
 
 ## What works today
 
@@ -69,6 +70,12 @@ need a pickup.
   the candidate passes only if it is better overall, gets the bin right at least as often, and no item with enough
   photos gets much worse. The page lists each rule with what it found and the photos the models disagree on, and
   shows the swap commands only after a pass. Every test is kept.
+- **Where to take it:** under every answer, the drop-off points that take that bin and what it earns there; with
+  the person's location (asked for only on the button, never sent to the server), the nearest one with room, with
+  directions and a link that opens the map on it.
+- **Accounts that look after themselves:** each role starts on its own screen; "forgot password" e-mails a link
+  that works once, for an hour (an admin can also hand one over in person); a new password signs out every other
+  device; anyone can download everything stored about them, or delete their account (Malaysia's PDPA).
 
 ## Origin
 

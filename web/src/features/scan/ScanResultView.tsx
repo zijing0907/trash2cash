@@ -15,6 +15,7 @@ import { binLevelAnswer, type ClassProb, type ScanResult } from "../../lib/types
 import { GradCamPanel } from "./GradCamPanel";
 
 import { LabelPicker } from "./LabelPicker";
+import { TakeItThere } from "./TakeItThere";
 
 const UNDO_MS = 5000;
 
@@ -103,8 +104,8 @@ export function ScanResultView({ result, file, photoUrl, zoom, onReset }: Props)
           <div className="notsure" data-capture="other">
             <h2>Thanks, noted as “something else”</h2>
             <p>
-              The model only knows 12 kinds of items so far. Your answer helps us decide what to teach it next. For
-              now, check the{" "}
+              The model only knows 12 kinds of items so far. Your answer helps us decide what to teach it next. For now,
+              check the{" "}
               <Link to="/guide" className="link">
                 bin guide
               </Link>{" "}
@@ -175,13 +176,17 @@ export function ScanResultView({ result, file, photoUrl, zoom, onReset }: Props)
           </div>
         )}
 
+        {/* Where to take it: the bin the answer names, at the nearest drop-off point that has one */}
+        {!picking && (item && bin ? bin : binLevel) && <TakeItThere bin={(item && bin ? bin : binLevel)!} />}
+
         <details className="more" data-capture="top3">
           <summary>The model’s top 3 guesses</summary>
           <div className="more__body">
             <ProbBars top3={result.top3} threshold={result.threshold} />
             <p className="muted small-print">
               The green mark sits at {percent(result.threshold)}: below it, the model says it is not sure.
-              {result.zoomed && " With zoom search, the answer blends the whole photo with the five crops the model was surest about."}{" "}
+              {result.zoomed &&
+                " With zoom search, the answer blends the whole photo with the five crops the model was surest about."}{" "}
               Model {result.model_version}, answered in {Math.round(result.latency_ms)} ms.
             </p>
           </div>

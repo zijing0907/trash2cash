@@ -6,7 +6,7 @@ import { AdminBoardPage } from "./pages/AdminBoardPage";
 import { CommunityPage } from "./pages/CommunityPage";
 import { GuidePage } from "./pages/GuidePage";
 import { HomePage } from "./pages/HomePage";
-import { LoginPage, SignupPage } from "./pages/AuthPages";
+import { ForgotPage, LoginPage, ResetPage, SignupPage } from "./pages/AuthPages";
 import { ModelPage } from "./pages/ModelPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OperatorPage } from "./pages/OperatorPage";
@@ -42,6 +42,8 @@ export const routes = [
       },
       { path: "login", element: <LoginPage /> },
       { path: "signup", element: <SignupPage /> },
+      { path: "forgot", element: <ForgotPage /> },
+      { path: "reset", element: <ResetPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

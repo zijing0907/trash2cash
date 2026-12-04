@@ -7,7 +7,7 @@ import { MapView } from "../components/MapView";
 import { RoleGate } from "../components/RoleGate";
 import { Button, ErrorNote, Spinner } from "../components/ui";
 import { api } from "../lib/api";
-import { pts } from "../lib/format";
+import { dateTime, pts } from "../lib/format";
 import { parseCoords } from "../lib/geo";
 import type { DropPoint, DropPointAdmin, Reward, Staff, Stream } from "../lib/types";
 
@@ -511,48 +511,71 @@ function StaffRow({ user, points }: { user: Staff; points: DropPoint[] }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "staff"] }),
   });
   const changed = role !== user.role || point !== (user.drop_point_id ? String(user.drop_point_id) : "");
+  // A one-time link to set a new password, for someone who cannot get the e-mail: handed over in person
+  const reset = useMutation({ mutationFn: () => api.resetLink(user.id) });
   return (
-    <tr>
-      <td>
-        <span className="table__main">{user.display_name}</span>
-        <span className="muted small-print">{user.email}</span>
-      </td>
-      <td>
-        <select
-          className="input"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          aria-label={`Role of ${user.display_name}`}
-        >
-          <option value="resident">Resident</option>
-          <option value="operator">Operator</option>
-          <option value="admin">Admin</option>
-          <option value="collector">Collector</option>
-          <option value="reviewer">Reviewer</option>
-        </select>
-      </td>
-      <td>
-        <select
-          className="input"
-          value={point}
-          onChange={(e) => setPoint(e.target.value)}
-          disabled={role === "resident" || role === "collector" || role === "reviewer"}
-          aria-label={`Drop-off point of ${user.display_name}`}
-        >
-          <option value="">None</option>
-          {points.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </td>
-      <td>
-        <Button small variant="secondary" onClick={() => save.mutate()} busy={save.isPending} disabled={!changed}>
-          Save
-        </Button>
-        {save.error && <span className="field__error">{save.error.message}</span>}
-      </td>
-    </tr>
+    <>
+      <tr>
+        <td>
+          <span className="table__main">{user.display_name}</span>
+          <span className="muted small-print">{user.email}</span>
+        </td>
+        <td>
+          <select
+            className="input"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            aria-label={`Role of ${user.display_name}`}
+          >
+            <option value="resident">Resident</option>
+            <option value="operator">Operator</option>
+            <option value="admin">Admin</option>
+            <option value="collector">Collector</option>
+            <option value="reviewer">Reviewer</option>
+          </select>
+        </td>
+        <td>
+          <select
+            className="input"
+            value={point}
+            onChange={(e) => setPoint(e.target.value)}
+            disabled={role === "resident" || role === "collector" || role === "reviewer"}
+            aria-label={`Drop-off point of ${user.display_name}`}
+          >
+            <option value="">None</option>
+            {points.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td>
+          <span className="staff__actions">
+            <Button small variant="secondary" onClick={() => save.mutate()} busy={save.isPending} disabled={!changed}>
+              Save
+            </Button>
+            <Button small variant="quiet" onClick={() => reset.mutate()} busy={reset.isPending}>
+              Reset link
+            </Button>
+          </span>
+          {save.error && <span className="field__error">{save.error.message}</span>}
+          {reset.error && <span className="field__error">{reset.error.message}</span>}
+        </td>
+      </tr>
+      {reset.data && (
+        <tr className="staff__link">
+          <td colSpan={4}>
+            <label className="field">
+              <span>
+                Password link for {user.display_name}: works once, until {dateTime(reset.data.expires_at)}. Give it to
+                them in person or by message; you never see their new password.
+              </span>
+              <input className="input" readOnly value={reset.data.link} onFocus={(e) => e.target.select()} />
+            </label>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
