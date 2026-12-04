@@ -1265,7 +1265,8 @@ figcaption {
   padding-left: var(--space-2xl);
 }
 .guide-bin {
-  --bin: var(--color-bin-general);
+  /* No --bin here: it would override the .bin-blue etc. class on the same element (same specificity, later in the
+     file), turning every swatch grey. .swatch falls back to the general-waste colour by itself. */
   scroll-margin-top: var(--space-3xl);
   padding-top: var(--space-2xl);
 }
