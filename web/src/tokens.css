@@ -28,6 +28,7 @@
   --color-accent: oklch(49% 0.130 152);
   --color-accent-ink: oklch(98% 0.005 88);
   --color-focus: oklch(52% 0.135 152);
+  --color-ticker-up: oklch(86% 0.15 150); /* the one green on the ink ticker, as on a market board */
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Source Serif 4 Variable", "Source Serif 4", ui-serif, Georgia, serif;
   /* The Malaysian bin colours: data, not accent. Used only to name a bin (the answer block, a bin's swatch). */

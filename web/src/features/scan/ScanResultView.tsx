@@ -214,12 +214,18 @@ export function ScanResultView({ result, file, photoUrl, zoom, onReset }: Props)
       </div>
 
       <div className="panel">
-        <PhotoWithBox
-          src={photoUrl}
-          morph="scan-photo"
-          box={result.crop_box}
-          label={result.zoomed ? "Found the item here" : "What the model saw"}
-        />
+        <figure className="story__photo">
+          <PhotoWithBox
+            src={photoUrl}
+            morph="scan-photo"
+            box={result.crop_box}
+            label={result.zoomed ? "Found the item here" : "What the model saw"}
+          />
+          <figcaption>
+            Your photo. Read by {result.model_version} in {Math.round(result.latency_ms)} ms
+            {result.zoomed ? ", with zoom search" : ""}.
+          </figcaption>
+        </figure>
         <GradCamPanel file={file} classIndex={result.class_index} className={result.predicted_class} zoom={zoom} />
       </div>
     </div>
@@ -240,31 +246,41 @@ function Verdict({
   const b = binInfo(bin);
   const c = classInfo(item);
   return (
-    <div className={`answer ${b.cls}`} data-capture="answer">
-      <div className="answer__top">
-        <p className="answer__said">
-          {fromUser ? "You said" : "It's"} {c.name.toLowerCase()}
-          {confidence !== null && ` · ${percent(confidence)} sure`}. It goes in the
-        </p>
-        <h2>{b.title}</h2>
-        {confidence !== null && <Meter value={confidence} />}
+    <div className="story">
+      <div className={`answer ${b.cls}`} data-capture="answer">
+        <div className="answer__top">
+          <h2>{b.title}</h2>
+          <p className="answer__said">
+            {fromUser ? "You said" : "It's"} {c.name.toLowerCase()}.
+          </p>
+          {confidence !== null && (
+            <p className="answer__sure">
+              {percent(confidence)} sure <Meter value={confidence} />
+            </p>
+          )}
+        </div>
+        <div className="answer__body">
+          <p>{b.where}</p>
+          <Steps tips={c.tips} />
+        </div>
       </div>
-      <div className="answer__body">
-        <p>{b.where}</p>
-        {c.tips.length > 0 && (
-          <div>
-            <p className="label">Before you bin it</p>
-            <ul>
-              {c.tips.map((t, i) => (
-                <li key={t} style={{ "--i": i } as React.CSSProperties}>
-                  <Check size={16} aria-hidden />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+    </div>
+  );
+}
+
+/** How to prepare the item, as numbered steps: the order people do them in */
+function Steps({ tips }: { tips: string[] }) {
+  if (tips.length === 0) return null;
+  return (
+    <div>
+      <p className="label">Before you bin it</p>
+      <ol className="steps">
+        {tips.map((t, i) => (
+          <li key={t} style={{ "--i": i } as React.CSSProperties}>
+            {t}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -290,31 +306,21 @@ function BinVerdict({
   const ordered = [...classes].sort((x, y) => rank(x) - rank(y));
   const tips = [...new Set(ordered.flatMap((c) => classInfo(c).tips))].slice(0, 4);
   return (
-    <div className={`answer ${b.cls}`} data-capture="bin-answer">
-      <div className="answer__top">
-        <p className="answer__said">
-          {b.itemsAre
-            ? `It’s ${b.itemsAre}, but we can’t tell ${b.tellApart}. We’re ${percent(confidence)} sure of the bin. It goes in the`
-            : `We can’t tell exactly what it is, but we’re ${percent(confidence)} sure of the bin. It goes in the`}
-        </p>
-        <h2>{b.title}</h2>
-        <Meter value={confidence} />
-      </div>
-      <div className="answer__body">
-        <p>{b.where}</p>
-        {tips.length > 0 && (
-          <div>
-            <p className="label">Before you bin it</p>
-            <ul>
-              {tips.map((t, i) => (
-                <li key={t} style={{ "--i": i } as React.CSSProperties}>
-                  <Check size={16} aria-hidden />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+    <div className="story">
+      <div className={`answer ${b.cls}`} data-capture="bin-answer">
+        <div className="answer__top">
+          <h2>{b.title}</h2>
+          <p className="answer__said">
+            {b.itemsAre
+              ? `It’s ${b.itemsAre}, but we can’t tell ${b.tellApart}. We’re ${percent(confidence)} sure of the bin.`
+              : `We can’t tell exactly what it is, but we’re ${percent(confidence)} sure of the bin.`}
+          </p>
+          <Meter value={confidence} />
+        </div>
+        <div className="answer__body">
+          <p>{b.where}</p>
+          <Steps tips={tips} />
+        </div>
       </div>
     </div>
   );

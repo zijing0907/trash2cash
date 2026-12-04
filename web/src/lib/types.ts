@@ -120,6 +120,8 @@ export interface Card {
   display_name: string;
   member_code: string;
   balance: number;
+  /** Points earned from weighed items in the last 7 days (optional: an API before Phase 10 has none) */
+  week_points?: number;
 }
 
 export interface Line {

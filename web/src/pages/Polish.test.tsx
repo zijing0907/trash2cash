@@ -46,7 +46,7 @@ it("names the places that take the item, then the nearest one with room once ask
   renderWithProviders(<TakeItThere bin="blue bin" />);
   expect(await screen.findByText("2 drop-off points take it: Hostel, Library.")).toBeInTheDocument();
   expect(await screen.findByText(/Earns 10 points a kilogram/)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: /Find the nearest/ }));
+  await userEvent.click(screen.getByRole("button", { name: /Find nearest drop-off/ }));
   // The library is where the person stands, but its paper bin is nearly full: the hostel has room
   expect(screen.getByText("Hostel")).toBeInTheDocument();
   expect(screen.getByText(/^3\.2\s+km away\. Lobby$/)).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { LocateFixed, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { Link } from "react-router";
 
 import { Button } from "../../components/ui";
@@ -85,14 +85,12 @@ export function TakeItThere({ bin }: { bin: string }) {
                   .map((x) => x.p.name)
                   .join(", ")}${places.length > 3 ? " and more" : ""}.`}
           </p>
-          <p className="takeit__links">
-            <Button variant="secondary" small onClick={position.locate} busy={position.busy}>
-              <LocateFixed size={16} aria-hidden /> Find the nearest
-            </Button>
-            <Link className="link" to={places.length === 1 ? `/map?point=${places[0]!.p.id}` : "/map"}>
-              See the map
-            </Link>
-          </p>
+          <Button variant="secondary" className="takeit__find" onClick={position.locate} busy={position.busy}>
+            <MapPin size={18} aria-hidden /> Find nearest drop-off <ArrowRight size={18} aria-hidden />
+          </Button>
+          <Link className="link small-print" to={places.length === 1 ? `/map?point=${places[0]!.p.id}` : "/map"}>
+            Or see them on the map
+          </Link>
           {position.problem && <p className="small-print">{position.problem}</p>}
         </>
       )}

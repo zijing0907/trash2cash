@@ -23,12 +23,17 @@ describe("a confident answer", () => {
     fakeApi();
     show();
     expect(screen.getByRole("heading", { name: "Orange bin" })).toBeInTheDocument();
-    expect(screen.getByText(/It's plastic · 93% sure/)).toBeInTheDocument();
-    expect(screen.getByText(/Squash bottles/)).toBeInTheDocument();
+    // Phase 10 writes it as a story: the bin as the headline, the item as the subhead, the confidence by its bar,
+    // and the steps numbered
+    expect(screen.getByText("93% sure")).toBeInTheDocument();
+    expect(screen.getByText("It's plastic.")).toBeInTheDocument();
+    expect(screen.getByText(/Squash bottles/).closest("ol")).not.toBeNull();
   });
 
   it("can be confirmed", async () => {
-    const api = fakeApi({ "PUT /api/scans/6f1c1f0e-3c55-4a51-9e1a-0d2b7c1c9a11/label": () => scanResult({ user_label: "plastic" }) });
+    const api = fakeApi({
+      "PUT /api/scans/6f1c1f0e-3c55-4a51-9e1a-0d2b7c1c9a11/label": () => scanResult({ user_label: "plastic" }),
+    });
     show();
     await userEvent.click(screen.getByRole("button", { name: /Yes/ }));
     expect(await screen.findByText(/Your answer helps train the next model/)).toBeInTheDocument();
@@ -36,7 +41,9 @@ describe("a confident answer", () => {
   });
 
   it("can be corrected, and then shows the bin of the user's answer without the model's confidence", async () => {
-    fakeApi({ "PUT /api/scans/6f1c1f0e-3c55-4a51-9e1a-0d2b7c1c9a11/label": () => scanResult({ user_label: "battery" }) });
+    fakeApi({
+      "PUT /api/scans/6f1c1f0e-3c55-4a51-9e1a-0d2b7c1c9a11/label": () => scanResult({ user_label: "battery" }),
+    });
     show();
     await userEvent.click(screen.getByRole("button", { name: /No, it's/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Battery" }));

@@ -12,7 +12,7 @@ import {
   Users,
   WifiOff,
 } from "lucide-react";
-import { NavLink, Outlet, ScrollRestoration, useNavigate } from "react-router";
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 
 import { useLogout, useMe } from "../lib/hooks";
 import { useOnline, usePageChange } from "../lib/page";
@@ -43,7 +43,8 @@ function navFor(role: Role | undefined) {
   if (role === "reviewer") return [review, scan, map, guide];
   if (role === "operator") return [weigh, scan, map, rewards, guide];
   if (role === "collector") return [jobs, map, scan, guide];
-  return [scan, map, guide, rewards, community];
+  // Residents and guests: four links (Phase 10); Community is in the footer and on the front page's news
+  return [scan, map, rewards, guide];
 }
 
 /** The phone's five tabs, with Scan in the middle under the thumb (Home is the wordmark at the top) */
@@ -95,13 +96,15 @@ export function Shell() {
   const { data: me } = useMe();
   const role = me?.role;
   const online = useOnline();
+  const { pathname } = useLocation();
   usePageChange();
   return (
     <ToastProvider>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="masthead">
+      {/* On the front page the big nameplate is the name, so the small one steps aside */}
+      <header className={pathname === "/" ? "masthead masthead--front" : "masthead"}>
         <div className="container masthead__row">
           <Logo />
           <nav className="masthead__nav" aria-label="Main">
@@ -133,6 +136,9 @@ export function Shell() {
 
       <footer className="colophon">
         <div className="container">
+          <p className="colophon__nameplate" aria-hidden>
+            Trash2Cash
+          </p>
           <p className="colophon__letter">
             Trash2Cash started at the SDG XI Hackathon 2025 (SDG 11, waste and sanitation). Its classifier was trained
             from scratch for UECS2523 Applied Machine Learning.{" "}

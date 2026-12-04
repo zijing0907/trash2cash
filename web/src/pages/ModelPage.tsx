@@ -98,6 +98,8 @@ export function ModelPage() {
         </section>
       )}
 
+      <InTheApp />
+
       <section className="container doc-section">
         <h2>From photo to bin</h2>
         <ol className="pipeline">
@@ -207,3 +209,82 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
     </li>
   );
 }
+
+/** Screens captured from the running app at 2x (public/captures); width and height are their CSS size.
+ *  Retake them with the trained model: see web/README.md. (Moved here from the home page in Phase 10.) */
+const CAPTURES = {
+  picker: { src: "/captures/picker.png", w: 1152, h: 420 },
+  answer: { src: "/captures/answer.png", w: 635, h: 373 },
+  notsure: { src: "/captures/notsure.png", w: 635, h: 512 },
+  top3: { src: "/captures/top3.png", w: 635, h: 231 },
+};
+
+/** What a person sees: the scan screen, a sure answer, a "not sure" answer, and the top three guesses */
+function InTheApp() {
+  return (
+    <section className="container doc-section">
+      <h2>What you see in the app</h2>
+      <figure className="showcase capture" data-kind="product">
+        <img
+          src={CAPTURES.picker.src}
+          width={CAPTURES.picker.w}
+          height={CAPTURES.picker.h}
+          alt="The scan screen before a photo: take a photo or upload one, with three tips for the best answer"
+          loading="lazy"
+        />
+        <figcaption>The model sees only the centre square, so the preview shows it before anything is sent.</figcaption>
+      </figure>
+      <div className="inapp">
+        <figure className="capture" data-kind="product">
+          <img
+            src={CAPTURES.answer.src}
+            width={CAPTURES.answer.w}
+            height={CAPTURES.answer.h}
+            alt="A confident answer: the orange bin, with tips to empty, rinse and squash the item"
+            loading="lazy"
+          />
+          <figcaption>Sure: the bin, in its colour, and how to prepare the item.</figcaption>
+        </figure>
+        <figure className="capture" data-kind="product">
+          <img
+            src={CAPTURES.notsure.src}
+            width={CAPTURES.notsure.w}
+            height={CAPTURES.notsure.h}
+            alt="When the model is unsure, the scan screen asks which of its three guesses is right instead of naming a bin"
+            loading="lazy"
+          />
+          <figcaption>Not sure: it asks, instead of guessing.</figcaption>
+        </figure>
+      </div>
+      <div className="margin-notes">
+        <figure className="capture" data-kind="product">
+          <img
+            src={CAPTURES.top3.src}
+            width={CAPTURES.top3.w}
+            height={CAPTURES.top3.h}
+            alt="The model's top three guesses as bars, with a green mark where “not sure” begins"
+            loading="lazy"
+          />
+        </figure>
+        <dl className="notes">
+          <div>
+            <dt>Says “not sure”</dt>
+            <dd>Below a confidence threshold chosen on validation data, it asks you instead of guessing.</dd>
+          </div>
+          <div>
+            <dt>Shows where it looked</dt>
+            <dd>A Grad-CAM heat map shows which part of your photo drove the answer.</dd>
+          </div>
+          <div>
+            <dt>Learns from corrections</dt>
+            <dd>
+              Labels people confirm or correct, and photos they choose to donate, are checked by a reviewer before they
+              train the next model.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
