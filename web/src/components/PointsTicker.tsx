@@ -38,24 +38,30 @@ export function PointsTicker() {
     .sort((a, b) => a.cost_points - b.cost_points)[0];
   return (
     <Link to="/rewards" className="ticker">
-      <span>
-        Your points{" "}
-        <b>
-          <CountUp to={balance} />
-        </b>
-      </span>{" "}
-      {(card.data.week_points ?? 0) > 0 && (
-        <span className="ticker__up">
-          <span aria-hidden>▲ </span>+{card.data.week_points} this week
+      {/* Each item draws a dot before it; the clip hides the dot of whichever item starts a line, so a wrapped line
+          never begins with one */}
+      <span className="ticker__clip">
+        <span className="ticker__items">
+          <span>
+            Your points{" "}
+            <b>
+              <CountUp to={balance} />
+            </b>
+          </span>{" "}
+          {(card.data.week_points ?? 0) > 0 && (
+            <span className="ticker__up">
+              <span aria-hidden>▲ </span>+{card.data.week_points} this week
+            </span>
+          )}{" "}
+          {next ? (
+            <span>
+              <b>{(next.cost_points - balance).toLocaleString("en-MY")}</b> to {next.name}
+            </span>
+          ) : (
+            rewards.data && rewards.data.length > 0 && <span>Enough for any reward</span>
+          )}
         </span>
-      )}{" "}
-      {next ? (
-        <span>
-          <b>{(next.cost_points - balance).toLocaleString("en-MY")}</b> to {next.name}
-        </span>
-      ) : (
-        rewards.data && rewards.data.length > 0 && <span>Enough for any reward</span>
-      )}
+      </span>
       <span className="visually-hidden">. See the rewards</span>
     </Link>
   );

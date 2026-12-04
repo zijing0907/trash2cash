@@ -729,6 +729,12 @@ figcaption {
   max-width: 36ch;
   margin-top: var(--space-xl);
   color: var(--color-paper);
+  font-size: var(--text-2xl); /* under the heading, never over it (the h2 is the section's lead) */
+}
+@media (max-width: 60rem) {
+  .ink-band .standfirst {
+    font-size: var(--text-lg);
+  }
 }
 .figures {
   display: grid;
@@ -3067,6 +3073,11 @@ code {
 .masthead--front .wordmark {
   visibility: hidden; /* the nameplate below is the name on this page */
 }
+@media (max-width: 60rem) {
+  .masthead--front {
+    display: none; /* on a phone it would hold only a log-out icon; that stays in this header on every other page */
+  }
+}
 .front {
   padding-block: var(--space-lg) var(--space-2xl);
   container-type: inline-size; /* so the nameplate can be sized to the page's width */
@@ -3118,10 +3129,8 @@ code {
   font: 500 var(--text-sm) / 1.2 var(--font-display);
 }
 .ticker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3xs) var(--space-xs);
-  align-items: baseline;
+  --ticker-sep: 1.4em; /* room for a separator dot between items */
+  display: block;
   min-height: 2.5rem;
   margin-top: var(--space-sm);
   padding: var(--space-xs) var(--space-sm);
@@ -3136,10 +3145,24 @@ code {
 .ticker__up {
   color: var(--color-ticker-up);
 }
-/* Separators between the ticker's items, drawn here so screen readers do not read out a dot */
-.ticker > span + span::before {
+/* Separators: every item draws a dot before it (with empty alt text, so screen readers skip it), and the items
+   start one separator to the left of a clipping box, so the dot before whichever item begins a line is cut off */
+.ticker__clip {
+  display: block;
+  overflow: hidden;
+}
+.ticker__items {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-3xs);
+  align-items: baseline;
+  margin-left: calc(-1 * var(--ticker-sep));
+}
+.ticker__items > span::before {
   content: "·" / "";
-  margin-right: var(--space-xs);
+  display: inline-block;
+  width: var(--ticker-sep);
+  text-align: center;
 }
 .ticker__arrow {
   display: inline-block;
@@ -3164,6 +3187,12 @@ code {
 }
 .front__standfirst {
   margin-top: var(--space-md);
+  font-size: var(--text-xl); /* the headline leads; this follows it */
+}
+@media (min-width: 60rem) {
+  .front__standfirst {
+    font-size: var(--text-2xl);
+  }
 }
 .front__cta {
   width: 100%;
@@ -3204,7 +3233,7 @@ code {
 }
 @media (min-width: 60rem) {
   .front__body {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* the lead's text fills its half; no empty strip */
     gap: var(--space-2xl);
     align-items: start;
   }
