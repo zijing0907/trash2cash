@@ -3,8 +3,11 @@
 # (Lanczos resize, JPEG decoding). When golden.json arrives, these four are re-pinned to the
 # versions it records from Colab, so the service matches the notebooks.
 #
-# tensorflow-cpu has wheels for x86-64 (Intel/AMD) Linux and Windows; Docker on Windows uses the Linux one.
-tensorflow-cpu==2.21.0
+# TensorFlow 2.21.0, the CPU-only build where one exists. tensorflow-cpu is published only for x86-64 (Intel/AMD)
+# Linux and Windows; on ARM (Apple Silicon Macs, whose Docker builds Linux ARM images, and ARM servers) the plain
+# tensorflow package is the build to use. The same version either way.
+tensorflow-cpu==2.21.0; platform_machine == "x86_64" or platform_machine == "AMD64"
+tensorflow==2.21.0; platform_machine == "aarch64" or platform_machine == "arm64"
 keras==3.13.2
 numpy==2.5.5
 pillow==13.0.0
