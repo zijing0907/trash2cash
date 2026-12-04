@@ -13,6 +13,7 @@ import { OperatorPage } from "./pages/OperatorPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { RewardsPage } from "./pages/RewardsPage";
 import { ScanPage } from "./features/scan/ScanPage";
+import { VerifyPage } from "./pages/VerifyPage";
 
 export const routes = [
   {
@@ -40,6 +41,7 @@ export const routes = [
         path: "admin/model",
         lazy: () => import("./pages/AdminModelPage").then((m) => ({ Component: m.AdminModelPage })),
       },
+      { path: "verify/:token", element: <VerifyPage /> },
       { path: "login", element: <LoginPage /> },
       { path: "signup", element: <SignupPage /> },
       { path: "forgot", element: <ForgotPage /> },

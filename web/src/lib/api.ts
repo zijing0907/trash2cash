@@ -1,6 +1,11 @@
 import type {
   Board,
   Card,
+  Certificate,
+  CertificateAdmin,
+  CertificatePeriod,
+  CertificatePreview,
+  CertificatePublic,
   Impact,
   Community,
   Confusion,
@@ -80,6 +85,15 @@ function form(fields: Record<string, string | Blob>): RequestInit {
   return { method: "POST", body: data };
 }
 
+function periodQuery(period: CertificatePeriod, from?: string, to?: string) {
+  const q = new URLSearchParams({ period });
+  if (period === "custom") {
+    if (from) q.set("from", from);
+    if (to) q.set("to", to);
+  }
+  return q.toString();
+}
+
 export const api = {
   /** The logged-in user, or null for a guest */
   me: () => request<User | null>("/auth/me"),
@@ -115,6 +129,37 @@ export const api = {
   dropPoints: () => request<DropPoint[]>("/points"),
   card: () => request<Card>("/me/card"),
   impact: () => request<Impact>("/me/impact"),
+
+  // Recycling certificates (Phase 9b, part 2)
+  certificatePreview: (period: CertificatePeriod, from?: string, to?: string) =>
+    request<CertificatePreview>(`/me/certificates/preview?${periodQuery(period, from, to)}`),
+  issueCertificate: (period: CertificatePeriod, from?: string, to?: string) =>
+    request<Certificate & { created: boolean }>(
+      "/me/certificates",
+      json("POST", period === "custom" ? { period, from, to } : { period }),
+    ),
+  certificates: (hidden = false) => request<Certificate[]>(`/me/certificates${hidden ? "?hidden=true" : ""}`),
+  /** A plain link: the browser downloads it with the session cookie */
+  certificatePdfUrl: (code: string) => `/api/me/certificates/${encodeURIComponent(code)}/pdf`,
+  hideCertificate: (code: string) =>
+    request<Certificate>(`/me/certificates/${encodeURIComponent(code)}/hide`, {
+      method: "POST",
+    }),
+  showCertificate: (code: string) =>
+    request<Certificate>(`/me/certificates/${encodeURIComponent(code)}/show`, {
+      method: "POST",
+    }),
+  requestRevocation: (code: string, reason: string) =>
+    request<Certificate>(`/me/certificates/${encodeURIComponent(code)}/revoke-request`, json("POST", { reason })),
+  checkCertificate: (token: string) => request<CertificatePublic>(`/verify/${encodeURIComponent(token)}`),
+  adminCertificates: (requested: boolean, q: string) =>
+    request<CertificateAdmin[]>(
+      `/admin/certificates?requested=${requested}${q.trim() ? `&q=${encodeURIComponent(q.trim())}` : ""}`,
+    ),
+  revokeCertificate: (code: string, reason: string) =>
+    request<CertificateAdmin>(`/admin/certificates/${encodeURIComponent(code)}/revoke`, json("POST", { reason })),
+  dismissRevocation: (code: string) =>
+    request<CertificateAdmin>(`/admin/certificates/${encodeURIComponent(code)}/dismiss-request`, { method: "POST" }),
   points: (before?: number | null) => request<PointsPage>(`/me/points?limit=20${before ? `&before=${before}` : ""}`),
   rewards: () => request<Reward[]>("/rewards"),
   redeem: (rewardId: number) => request<Redemption>(`/rewards/${rewardId}/redeem`, { method: "POST" }),

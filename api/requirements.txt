@@ -9,3 +9,4 @@ argon2-cffi==25.1.0        # password hashing (Argon2id)
 pyjwt==2.15.1              # signed session cookie
 httpx2==2.16.2             # HTTP client for calling ml-service (also what FastAPI's TestClient uses)
 email-validator==2.4.0     # validates e-mail addresses in sign-up
+reportlab==5.1.3          # certificate PDFs, with the app's fonts embedded and a QR code (Phase 9c)

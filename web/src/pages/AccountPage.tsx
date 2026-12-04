@@ -15,6 +15,7 @@ import { remember, remembered } from "../lib/motion";
 import type { Card } from "../lib/types";
 import { ScanHistory } from "./HistoryPage";
 import { YourAccount } from "./YourAccount";
+import { YourCertificates } from "./YourCertificates";
 import { YourImpact } from "./YourImpact";
 
 export function AccountPage() {
@@ -41,6 +42,7 @@ export function AccountPage() {
       </header>
       <MemberCard />
       <YourImpact />
+      <YourCertificates />
       <PointsHistory />
       <Vouchers />
       <ScanHistory />

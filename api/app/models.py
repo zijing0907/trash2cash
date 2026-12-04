@@ -418,3 +418,52 @@ class PasswordReset(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # An admin who made the link to hand over in person (no e-mail needed); empty when the person asked by e-mail
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class CertificateLevel(enum.StrEnum):
+    participation = "participation"  # at least one weighed drop-off in the period
+    achievement = "achievement"  # at least 10 kg
+    champion = "champion"  # at least 50 kg
+
+
+class Certificate(Base):
+    """A recycling certificate (Phase 9b, part 2): a frozen copy of a resident's weighed totals for a period.
+
+    Everything printed on the PDF and shown on the public check page is stored here when the certificate is issued
+    and never changes afterwards, so the paper copy and the page always agree. A new certificate for the same period,
+    after more recycling, is a new row; the old one stays valid. Rows are never deleted: revoking keeps them, with who
+    revoked them and why, so the record can be audited.
+    """
+
+    __tablename__ = "certificates"
+    __table_args__ = (Index("ix_certificates_user_period", "user_id", "period_from", "period_to"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    # Printed on the certificate, e.g. T2C-7K4M-9QXD. Random, so it reveals nothing about how many exist
+    code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    # The secret part of the check link in the QR code (secrets.token_urlsafe: 256 bits). Not a database id
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    level: Mapped[CertificateLevel] = mapped_column(
+        Enum(CertificateLevel, name="certificate_level", native_enum=False, length=20)
+    )
+    # The display name when it was issued: changing it later does not change a certificate already given out
+    name: Mapped[str] = mapped_column(String(60))
+    period_label: Mapped[str] = mapped_column(String(40))  # "All time", "2026", "December 2026" or "Custom range"
+    period_from: Mapped[date] = mapped_column(Date)  # local days, both included
+    period_to: Mapped[date] = mapped_column(Date)
+    weight_g: Mapped[int] = mapped_column(Integer)
+    deposits: Mapped[int] = mapped_column(Integer)
+    streams: Mapped[list] = mapped_column(JSON)  # [{stream_key, stream_name, weight_g}], heaviest first
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # The resident tidied it out of their own list. It still checks as valid: hiding is not revoking
+    hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The resident asked an admin to revoke it (they cannot revoke it themselves)
+    revoke_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoke_request_reason: Mapped[str | None] = mapped_column(String(300))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    revoke_reason: Mapped[str | None] = mapped_column(String(300))
+
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    revoked_by: Mapped[User | None] = relationship(foreign_keys=[revoked_by_id])

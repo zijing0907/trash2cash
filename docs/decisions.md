@@ -683,3 +683,37 @@ One entry per milestone: what was chosen, the alternatives, and why.
 - On `/me` the section sits under the member card: one big figure, a bar per bin in the bin's own colour, the next
   milestone with how far it is, then every milestone with the day it was reached or where it stands.
 - **Not yet:** the printable, verifiable certificate (part 2) and notifications (part 3).
+
+## Phase 9b, part 2: certificates anyone can check (5 Dec 2026)
+
+### 14.2 A frozen record, checked by a secret link
+- A resident picks a period and sees a preview; "Get certificate" stores a copy of the figures (`certificates`,
+  migration 0012): the name as it was, the period, weight, drop-offs and the weight per bin. The PDF and the check
+  page are drawn from that row, so a download months later prints what was issued, and later recycling or a new
+  display name changes nothing on it.
+- Only weighed deposits count, through the same query as *Your impact*. The browser sends only the period; every
+  figure is worked out on the server.
+- The level is the highest milestone the period reaches: Participation (first drop-off), Recycling Achievement
+  (10 kg), Sustainability Champion (50 kg). The certificate and the milestone list cannot disagree.
+- Asking again with nothing new hands back the same certificate; after more recycling it issues a new one and the
+  old one stays valid. Issuing is limited to 10 a minute per resident.
+- The QR code holds `/verify/<token>`, a random 256-bit token, never a database id. The printed ID (T2C-XXXX-XXXX)
+  is random too and uses no 0/O, 1/I/L or U, so it can be read out loud. The check page needs no login, is not
+  indexed (`noindex` header and tag), is limited to 30 checks a minute per IP, and shows only what is printed: no
+  e-mail, member code or individual drop-offs. It says plainly that the name is the one the holder gave, not one
+  checked against an identity document, and that it is a recycling record, not volunteer hours.
+- Hiding takes a certificate off the holder's list but it still checks as valid. A resident can only ask an admin to
+  revoke one; the admin revokes it with a reason (kept, never shown publicly) or turns the request down. Revoked
+  certificates keep their row and say *Revoked* on the check page and across the PDF. Deleting an account revokes
+  its certificates and replaces the name with "Deleted account". Certificates are in the data download.
+
+### 14.3 The PDF
+- One A4 page in the app's newspaper style, made with ReportLab, with the app's two typefaces embedded (subset TTFs
+  in `api/app/certificate_fonts`, SIL Open Font License).
+- Those fonts are Latin only. Chinese characters in a name use STSong-Light, a standard Adobe CJK font that PDF
+  viewers supply, so 陈子静 prints instead of empty boxes. **Not yet:** other scripts, such as Tamil, have no font
+  in the PDF; the check page shows them as typed.
+- A long name gets smaller, then wraps, rather than running off the page; with all seven bins listed the rows close
+  up so they never run into the QR panel. Dates are Malaysian days, the same on the PDF, the check page and the
+  account page, wherever the reader is.
+- **Not yet:** notifications (part 3).
