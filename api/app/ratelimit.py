@@ -14,8 +14,9 @@ from .errors import api_error
 
 
 class RateLimiter:
-    def __init__(self, per_minute: int):
+    def __init__(self, per_minute: int, what: str = "scans"):
         self.per_minute = per_minute
+        self.what = what
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
 
@@ -30,7 +31,10 @@ class RateLimiter:
             if len(hits) >= self.per_minute:
                 retry = int(60 - (now - hits[0])) + 1
                 raise api_error(
-                    429, "rate_limited", f"Too many scans. Try again in {retry} s.", headers={"Retry-After": str(retry)}
+                    429,
+                    "rate_limited",
+                    f"Too many {self.what}. Try again in {retry} s.",
+                    headers={"Retry-After": str(retry)},
                 )
             hits.append(now)
             if len(self._hits) > 10_000:  # forget idle clients so memory stays bounded

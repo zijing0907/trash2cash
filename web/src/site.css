@@ -202,6 +202,9 @@ figcaption {
   margin-top: var(--space-3xs);
   color: var(--color-error);
 }
+.notice--ok {
+  border-top-color: var(--color-ink); /* news, not a problem */
+}
 .status {
   display: flex;
   gap: var(--space-xs);
@@ -3172,4 +3175,75 @@ code {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
   }
+}
+
+/* ---- Where to take it, under a scan answer (Phase 9a) ---------------------------------------------- */
+.takeit {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: var(--rule-heavy) solid var(--color-ink);
+}
+.takeit h3 {
+  font-size: var(--text-title);
+}
+.takeit__place {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: start;
+}
+.takeit__place svg {
+  margin-top: 0.15em;
+}
+.takeit__place > span {
+  display: grid;
+  gap: var(--space-3xs);
+}
+.takeit__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+}
+
+/* ---- Your account and data (/me), Phase 9a --------------------------------------------------------- */
+.yours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xl);
+  align-items: start;
+}
+.yours__block {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+.yours__block h3 {
+  font-size: var(--text-title);
+}
+.yours__danger {
+  padding-left: var(--space-sm);
+  border-left: var(--rule-heavy) solid var(--color-error);
+}
+.yours__danger ul {
+  display: grid;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding-left: 1.2em;
+}
+@media (max-width: 60rem) {
+  .yours {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+}
+.staff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+.staff__link td {
+  padding-top: 0;
 }

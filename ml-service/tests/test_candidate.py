@@ -100,3 +100,15 @@ def test_too_many_photos_at_once_are_refused(service):
     write_candidate(folder)
     files = [("files", (f"p{i}.jpg", b"x", "image/jpeg")) for i in range(MAX_EVAL_PHOTOS + 1)]
     assert c.post("/evaluate", files=files).json()["detail"]["code"] == "too_many_photos"
+
+
+def test_settings_read_from_the_environment_as_docker_sets_them(monkeypatch):
+    """Docker sets MODEL_DIR=/app/models; the candidate folder sits inside it unless CANDIDATE_DIR says otherwise."""
+    from app.config import load_settings
+
+    monkeypatch.setenv("MODEL_DIR", "/app/models")
+    monkeypatch.delenv("CANDIDATE_DIR", raising=False)
+    s = load_settings()
+    assert (s.model_dir, s.candidate_dir) == (Path("/app/models"), Path("/app/models/candidate"))
+    monkeypatch.setenv("CANDIDATE_DIR", "/elsewhere")
+    assert load_settings().candidate_dir == Path("/elsewhere")

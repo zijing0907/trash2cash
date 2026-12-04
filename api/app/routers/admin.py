@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import jobs
+from .. import accounts, jobs
 from ..board import build_board, point_statuses
 from ..db import get_db
 from ..errors import api_error
@@ -148,7 +148,7 @@ def staff(
     user: User = Depends(admin),
     db: Session = Depends(get_db),
 ):
-    query = select(User)
+    query = select(User).where(User.deleted_at.is_(None))
     if q.strip():
         like = f"%{q.strip().lower()}%"
         query = query.where(or_(User.email.like(like), User.display_name.ilike(like)))
@@ -160,7 +160,7 @@ def staff(
 @router.put("/users/{user_id}/role", response_model=StaffOut)
 def set_role(user_id: int, body: RoleIn, user: User = Depends(admin), db: Session = Depends(get_db)):
     target = db.get(User, user_id)
-    if target is None:
+    if target is None or target.deleted_at is not None:
         raise api_error(404, "user_not_found", "User not found.")
     if target.id == user.id and body.role != Role.admin:
         raise api_error(409, "own_role", "You cannot remove your own admin role.")
@@ -173,6 +173,18 @@ def set_role(user_id: int, body: RoleIn, user: User = Depends(admin), db: Sessio
     target.drop_point_id = body.drop_point_id if body.role in (Role.operator, Role.admin) else None
     db.commit()
     return target
+
+
+@router.post("/users/{user_id}/reset-link")
+def reset_link(user_id: int, request: Request, user: User = Depends(admin), db: Session = Depends(get_db)):
+    """A link to set a new password, for an admin to hand over in person when e-mail is not an option.
+    Works once, for a day. The admin never sees or chooses the password."""
+    target = db.get(User, user_id)
+    if target is None or target.deleted_at is not None:
+        raise api_error(404, "user_not_found", "User not found.")
+    link, expires = accounts.new_reset_link(db, target, datetime.now(UTC), request.app.state.settings.public_url, user)
+    db.commit()
+    return {"link": link, "expires_at": expires}
 
 
 def point_admin(p: DropPoint) -> dict:

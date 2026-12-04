@@ -15,6 +15,8 @@ const TITLES: [RegExp, string][] = [
   [/^\/operator/, "Weigh-in"],
   [/^\/collect/, "Pickup jobs"],
   [/^\/review/, "Review donated photos"],
+  [/^\/forgot/, "Forgot your password?"],
+  [/^\/reset/, "Choose a new password"],
   [/^\/admin\/setup/, "Setup"],
   [/^\/admin\/model/, "Retrain the model"],
   [/^\/admin/, "Pickup board"],

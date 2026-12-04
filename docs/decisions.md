@@ -610,3 +610,37 @@ One entry per milestone: what was chosen, the alternatives, and why.
   scores mean nothing and the page refuses it. For the browser check, 150 more drawn test images were donated and
   reviewed so that 31 landed in the holdout; the quick-run candidate failed, as it must. No real photos yet.
 
+## Phase 9a: polish, and a person's own account (4 Dec 2026)
+
+### 12.1 From an answer to a drop-off
+- **Chose:** under every answer that names a bin, the drop-off points with that bin, what a kilogram earns there,
+  and, once the person presses "Find the nearest", the nearest one whose bin is not nearly full (the nearer, fuller
+  one is mentioned). Distances are said the way people say them ("400 m away"). Bins no point takes (general waste,
+  food waste) say where they go instead, and that they earn nothing. The location stays in the browser, as on the
+  map.
+
+### 12.2 Each role starts on its own screen
+- **Chose:** after logging in, admins land on the board, operators on weigh-in, collectors on jobs, reviewers on the
+  review queue and residents on Scan. A `next=` link still wins.
+
+### 12.3 Passwords
+- **Reset links:** 32 random bytes in the link, only a SHA-256 stored, single use (a conditional update, so two
+  clicks cannot both succeed), an hour by e-mail and a day when an admin makes one to hand over. "Forgot password"
+  answers the same for every e-mail, and allows 3 e-mails an hour per account and 5 requests a minute per IP.
+- **Signing out everywhere:** every session carries a password version (the time of the last change, in ms); a new
+  password or a deleted account makes older sessions fail at once. Whole seconds were not enough: a session started
+  in the same second as a change would have survived it.
+- **E-mail:** plain SMTP with STARTTLS, so any provider works; sent after the response, so timing does not reveal
+  whether an account exists. Without `SMTP_HOST` the link is written to the API log, which suits a demo; a real
+  deployment should set SMTP, because a log is not a private channel.
+
+### 12.4 Your data, and leaving
+- **Download:** a zip of CSV files and the person's own photos: account, scans, drop-offs, points, vouchers, bin
+  reports and home pickups, with a README. Records made as staff belong to the service and are left out.
+- **Delete:** asks for the password. Photos are deleted from disk; scans and reports are detached; open home
+  pickups are cancelled and every address removed (the area kept as rough as collectors see it); unused vouchers
+  are closed so their codes cannot be used; jobs or home pickups the person had taken as a collector go back to the
+  others. The account row stays, renamed "Deleted account" with a new member code and an unusable password, so the
+  weights already weighed still add up on the board, the forecast and the community page. The only admin cannot
+  delete their account.
+

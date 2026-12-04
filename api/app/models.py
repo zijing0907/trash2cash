@@ -53,6 +53,10 @@ class User(Base):
     member_code: Mapped[str] = mapped_column(String(12), unique=True, index=True)
     # Operators only: the drop-off point they weigh deposits at
     drop_point_id: Mapped[int | None] = mapped_column(ForeignKey("drop_points.id", ondelete="SET NULL"))
+    # Sessions issued before this are no longer accepted (a new password, or a deleted account, signs out everywhere)
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when the person deleted their account: the row stays, anonymised, so weighed totals still add up
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     scans: Mapped[list["Scan"]] = relationship(back_populates="user", foreign_keys="Scan.user_id")
     drop_point: Mapped["DropPoint | None"] = relationship()
@@ -398,3 +402,19 @@ class ModelCheck(Base):
     report: Mapped[dict] = mapped_column(JSON)  # scores, the rules and what each found, photos that changed
 
     by: Mapped[User | None] = relationship()
+
+
+class PasswordReset(Base):
+    """A single-use link to set a new password (Phase 9a). Only a hash of the token is stored, so a copy of the
+    database cannot be used to reset anyone's password."""
+
+    __tablename__ = "password_resets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 hex of the token in the link
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # An admin who made the link to hand over in person (no e-mail needed); empty when the person asked by e-mail
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

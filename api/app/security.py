@@ -37,12 +37,25 @@ def verify_password(password_hash: str | None, password: str) -> bool:
         return False
 
 
+def password_version(user: User) -> int:
+    """Changes whenever the password does (milliseconds of the change; 0 = never changed). Every session carries
+    the version it was issued under, so a new password ends all older sessions at once (Phase 9a)."""
+    changed = user.password_changed_at
+    if changed is None:
+        return 0
+    return int((changed if changed.tzinfo else changed.replace(tzinfo=UTC)).timestamp() * 1000)
+
+
 def set_session_cookie(response: Response, request: Request, user: User) -> None:
     s = request.app.state.settings
     now = datetime.now(UTC)
-    token = jwt.encode(
-        {"sub": str(user.id), "iat": now, "exp": now + timedelta(days=s.session_days)}, s.secret_key, ALGORITHM
-    )
+    claims = {
+        "sub": str(user.id),
+        "iat": now,
+        "exp": now + timedelta(days=s.session_days),
+        "pv": password_version(user),
+    }
+    token = jwt.encode(claims, s.secret_key, ALGORITHM)
     response.set_cookie(
         COOKIE_NAME,
         token,
@@ -66,10 +79,13 @@ def optional_user(request: Request, db: Session = Depends(get_db)) -> User | Non
         return None
     try:
         claims = jwt.decode(token, request.app.state.settings.secret_key, algorithms=[ALGORITHM])
-        user_id = int(claims["sub"])
-    except (jwt.PyJWTError, KeyError, ValueError):
+        user_id, version = int(claims["sub"]), int(claims.get("pv", 0))
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
         return None
-    return db.get(User, user_id)
+    user = db.get(User, user_id)
+    if user is None or user.deleted_at is not None or version != password_version(user):
+        return None  # deleted, or the password changed since this session began
+    return user
 
 
 def current_user(user: User | None = Depends(optional_user)) -> User:

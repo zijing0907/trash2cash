@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from .config import Settings, load_settings
 from .db import make_engine, make_sessionmaker
+from .mail import Mailer
 from .ml_client import MLClient
 from .ratelimit import RateLimiter
 from .routers import (
@@ -47,6 +48,8 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
         app.state.sessionmaker = make_sessionmaker(app.state.engine)
         app.state.ml = ml_client or MLClient(s.ml_service_url, s.ml_timeout_s)
         app.state.scan_limiter = RateLimiter(s.scan_rate_per_min)
+        app.state.reset_limiter = RateLimiter(5, "requests")  # per IP, on "forgot password"
+        app.state.mailer = Mailer(s)
         yield
         app.state.ml.close()
         app.state.engine.dispose()

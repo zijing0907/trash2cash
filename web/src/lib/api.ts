@@ -87,6 +87,17 @@ export const api = {
     request<User>("/auth/register", json("POST", { email, password, display_name })),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
 
+  // Your own account (Phase 9a)
+  forgot: (email: string) => request<{ message: string }>("/auth/forgot", json("POST", { email })),
+  checkReset: (token: string) =>
+    request<{ display_name: string | null; expires_at: string }>(`/auth/reset/${encodeURIComponent(token)}`),
+  resetPassword: (token: string, password: string) => request<User>("/auth/reset", json("POST", { token, password })),
+  changePassword: (current: string, password: string) =>
+    request<User>("/auth/password", json("POST", { current, password })),
+  deleteAccount: (password: string) => request<void>("/me/delete", json("POST", { password })),
+  resetLink: (userId: number) =>
+    request<{ link: string; expires_at: string }>(`/admin/users/${userId}/reset-link`, { method: "POST" }),
+
   scan: (file: File, opts: { zoom: boolean; donate: boolean }) =>
     request<ScanResult>("/scans", form({ file, zoom: String(opts.zoom), donate: String(opts.donate) })),
   explain: (file: File, classIndex: number, zoom: boolean) =>
@@ -109,8 +120,11 @@ export const api = {
 
   // Operators
   findResident: (code: string) => request<ResidentLookup>(`/operator/residents/${encodeURIComponent(code.trim())}`),
-  deposit: (body: { member_code: string; point_id?: number | null; lines: { stream_key: string; weight_kg: number }[] }) =>
-    request<DepositOut>("/operator/deposits", json("POST", body)),
+  deposit: (body: {
+    member_code: string;
+    point_id?: number | null;
+    lines: { stream_key: string; weight_kg: number }[];
+  }) => request<DepositOut>("/operator/deposits", json("POST", body)),
   voucher: (code: string) => request<Voucher>(`/operator/vouchers/${encodeURIComponent(code.trim())}`),
   collectVoucher: (code: string) =>
     request<Voucher>(`/operator/vouchers/${encodeURIComponent(code.trim())}/collect`, { method: "POST" }),
@@ -125,12 +139,24 @@ export const api = {
     request<Stream>(`/admin/streams/${encodeURIComponent(key)}`, json("PUT", body)),
   adminRewards: () => request<Reward[]>("/admin/rewards"),
   saveReward: (id: number | null, body: Omit<Reward, "id" | "is_demo">) =>
-    id ? request<Reward>(`/admin/rewards/${id}`, json("PUT", body)) : request<Reward>("/admin/rewards", json("POST", body)),
+    id
+      ? request<Reward>(`/admin/rewards/${id}`, json("PUT", body))
+      : request<Reward>("/admin/rewards", json("POST", body)),
   adminPoints: () => request<DropPointAdmin[]>("/admin/points"),
   savePoint: (
     id: number | null,
-    body: { name: string; address: string; lat: number; lng: number; active: boolean; bins: { stream_key: string; capacity_kg: number }[] },
-  ) => (id ? request<DropPointAdmin>(`/admin/points/${id}`, json("PUT", body)) : request<DropPointAdmin>("/admin/points", json("POST", body))),
+    body: {
+      name: string;
+      address: string;
+      lat: number;
+      lng: number;
+      active: boolean;
+      bins: { stream_key: string; capacity_kg: number }[];
+    },
+  ) =>
+    id
+      ? request<DropPointAdmin>(`/admin/points/${id}`, json("PUT", body))
+      : request<DropPointAdmin>("/admin/points", json("POST", body)),
   offerJobs: (pointIds: number[]) => request<Job[]>("/admin/jobs", json("POST", { point_ids: pointIds })),
   adminJobs: () => request<Job[]>("/admin/jobs"),
   cancelJob: (id: number) => request<Job>(`/admin/jobs/${id}/cancel`, { method: "POST" }),
@@ -217,9 +243,12 @@ export const homeApi = {
 export const homePhotoUrl = (id: number) => `/api/home-pickups/${id}/photo`;
 
 /** A donated photo, for reviewers */
+/** Everything stored about the logged-in person, as a zip */
+export const myDataUrl = "/api/me/export";
 export const reviewPhotoUrl = (scanId: string) => `/api/review/${scanId}/photo`;
 /** The reviewed photos as training data */
-export const exportUrl = (includeTrusted: boolean) => `/api/review/export.zip${includeTrusted ? "?include_trusted=true" : ""}`;
+export const exportUrl = (includeTrusted: boolean) =>
+  `/api/review/export.zip${includeTrusted ? "?include_trusted=true" : ""}`;
 
 /** A report's photo (admins) */
 export const reportPhotoUrl = (reportId: number) => `/api/reports/${reportId}/photo`;

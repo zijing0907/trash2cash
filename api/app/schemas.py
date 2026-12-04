@@ -14,6 +14,24 @@ class RegisterIn(BaseModel):
     display_name: str = Field(min_length=1, max_length=60)
 
 
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordIn(BaseModel):
+    current: str = Field(max_length=128)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class ConfirmIn(BaseModel):
+    password: str = Field(max_length=128, description="The account's password, to confirm it is really them")
+
+
 class LoginIn(BaseModel):
     email: EmailStr
     password: str = Field(max_length=128)

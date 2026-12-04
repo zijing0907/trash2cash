@@ -14,6 +14,7 @@ import { useMe } from "../lib/hooks";
 import { remember, remembered } from "../lib/motion";
 import type { Card } from "../lib/types";
 import { ScanHistory } from "./HistoryPage";
+import { YourAccount } from "./YourAccount";
 
 export function AccountPage() {
   const { data: me, isPending } = useMe();
@@ -41,6 +42,7 @@ export function AccountPage() {
       <PointsHistory />
       <Vouchers />
       <ScanHistory />
+      <YourAccount />
     </div>
   );
 }
@@ -105,8 +107,8 @@ function PointsHistory() {
       {q.error && <ErrorNote onRetry={() => void q.refetch()}>{q.error.message}</ErrorNote>}
       {q.data && q.data.pages[0]!.items.length === 0 && (
         <p className="empty">
-          No points yet. Take your sorted recycling to a drop-off point; the points appear here as soon as staff
-          weigh it.{" "}
+          No points yet. Take your sorted recycling to a drop-off point; the points appear here as soon as staff weigh
+          it.{" "}
           <Link to="/map" className="link">
             Find the nearest drop-off point
           </Link>
