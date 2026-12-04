@@ -1,16 +1,29 @@
 """Residents: member card, points history, rewards. Public: the bins and the drop-off points."""
 
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from .. import accounts
 from ..db import get_db
+from ..errors import api_error
 from ..models import Deposit, DropPoint, LedgerEntry, Redemption, Reward, Stream, User
 from ..points import balance, redeem
-from ..schemas import CardOut, DropPointOut, LedgerItem, LineOut, PointsPage, RedemptionOut, RewardOut, StreamOut
-from ..security import current_user
+from ..schemas import (
+    CardOut,
+    ConfirmIn,
+    DropPointOut,
+    LedgerItem,
+    LineOut,
+    PointsPage,
+    RedemptionOut,
+    RewardOut,
+    StreamOut,
+)
+from ..security import clear_session_cookie, current_user, verify_password
 
 router = APIRouter(tags=["points"])
 
@@ -112,3 +125,27 @@ def my_redemptions(user: User = Depends(current_user), db: Session = Depends(get
         .order_by(Redemption.created_at.desc())
     ).all()
     return [redemption_out(r) for r in rows]
+
+
+@router.get("/me/export", response_class=Response, responses={200: {"content": {"application/zip": {}}}})
+def export_my_data(request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Everything stored about the logged-in person, as a zip of CSV files and their photos (PDPA access)."""
+    now = datetime.now(UTC)
+    data = accounts.export_zip(db, user, request.app.state.settings.media_dir, now)
+    name = f"my-trash2cash-data-{now:%Y%m%d}.zip"
+    headers = {"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"}
+    return Response(data, media_type="application/zip", headers=headers)
+
+
+@router.post("/me/delete", status_code=204)
+def delete_me(
+    body: ConfirmIn, request: Request, response: Response, user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):  # fmt: skip
+    """Deletes the account: photos removed, open home pickups cancelled, the account anonymised (accounts.py).
+    Asks for the password, so a borrowed phone left logged in cannot do it."""
+    if not verify_password(user.password_hash, body.password):
+        raise api_error(400, "wrong_password", "That password is not right.")
+    accounts.delete_account(db, user, request.app.state.settings.media_dir, datetime.now(UTC))
+    db.commit()
+    clear_session_cookie(response, request)

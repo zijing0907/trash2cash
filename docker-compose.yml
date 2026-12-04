@@ -23,6 +23,12 @@ services:
       TRUST_PROXY: "true" # only nginx (the web service) can reach the API
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
       SCAN_RATE_PER_MIN: ${SCAN_RATE_PER_MIN:-20}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080} # links in e-mails start with it
+      SMTP_HOST: ${SMTP_HOST:-} # empty = no e-mail; password reset links go to the API log instead
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-Trash2Cash <no-reply@trash2cash.local>}
     volumes:
       - media:/data/media # photos users chose to donate, and collectors' photos of emptied bins
     depends_on:
