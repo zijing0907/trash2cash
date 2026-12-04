@@ -6,31 +6,34 @@ textile, food waste or general waste), and the resident earns points when an ope
 verifies the items at a drop-off point. Admins see how full each drop-off point is and when it will
 need a pickup.
 
-## Problem
+## Problem statement
 
 Malaysia's national recycling rate was 35.4% in 2023, according to SWCorp
 ([Asia News Network](https://asianews.network/40-of-malaysias-trash-is-recyclable/)), short of the 40% target set
 for 2025 ([The Star](https://www.thestar.com.my/news/focus/2021/10/24/malaysia-is-on-track-to-achieve-a-40-recycling-rate-by-2025)).
-Recycling fails at the bin, not at the plant:
 
-- **People are not sure which bin.** Many want to recycle but don't know what goes where. One wrong item or
-  unrinsed container spoils a whole bag, and sorting it by hand later costs money.
-- **There is little reason to bother.** Sorting takes effort, and the household gets nothing back for it.
-- **Nobody knows when a bin is full.** Without sensors, collectors find out by driving there, so bins overflow or
+- **Inefficiency.** Without sensors, collectors can't see how full a drop-off point is, so bins overflow or
   trucks come too early.
+- **Low engagement.** Sorting takes effort and the household gets nothing back. Many people aren't sure what goes
+  where, and one wrong item or unrinsed container spoils a whole bag.
+- **Tech deficit.** Sorting and record-keeping are done by hand, so nobody knows how much each place collects or
+  what it is worth.
 
-## Objectives
+## Proposed solution
 
-1. **Answer "which bin?" from one photo, in seconds,** with a CNN trained from scratch on 12 kinds of household
-   waste, and say "not sure" instead of guessing.
-2. **Reward recycling with points that cannot be faked:** points come only when staff weigh the items at a
-   drop-off point, never from a photo alone.
-3. **Empty bins before they overflow:** forecast each bin's fill from what was weighed in, correct it with the
-   truck's scale and residents' "bin full" reports, and give collectors the day's run.
-4. **Keep the model improving from real photos:** a reviewer checks every donated photo, and a new model replaces
-   the old one only after it passes a fair test.
-5. **Respect people's data:** scan without an account, keep location in the browser, and let anyone download or
-   delete what is stored about them (Malaysia's PDPA).
+The six ideas from the hackathon pitch, and how the app does each one today:
+
+| From the pitch | In the app |
+| --- | --- |
+| **Automated tracking** of the amount and type of waste | A photo gives the type; staff weigh each bin's share at the drop-off point, so every kilogram is recorded by bin, place and resident. |
+| **Mixed-waste handling** | Changed: the app does not sort a mixed bag. It says which bin each item goes in *before* it is thrown away, from one photo, and says "not sure" instead of guessing. |
+| **Predictive logistics:** when bins will be full, the best time to collect | Each bin's fill is forecast from the weigh-ins and corrected by the truck's scale and "bin full" reports; today's run puts the most urgent drop-off points first. |
+| **Real-time recycling data** | The community page: what everyone recycled this month and week by week, updated with every weigh-in. |
+| **Revenue calculation** | The admin board shows this month's weight and what it is worth at buy-back prices. |
+| **Community dashboard and rewards** | Points for weighed items, rewards collected with a voucher code, and your impact with milestones on the account page. |
+
+Added since the pitch: a review of donated photos before they train the model, a test a retrained model must pass
+before it replaces the old one, and the right to download or delete your data (Malaysia's PDPA).
 
 This serves SDG 11, *Sustainable cities and communities*, and its target 11.6 on municipal waste management.
 
