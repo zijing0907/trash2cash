@@ -1,5 +1,6 @@
 # Runtime dependencies of the main API (pinned for repeatable builds)
 fastapi==0.165.0
+opentelemetry-api==1.45.2  # needed by FastAPI; held back because 1.46.0 makes every request fail (HTTP 500)
 uvicorn==0.54.0
 python-multipart==0.0.34   # file uploads (multipart/form-data)
 sqlalchemy==2.1.9
