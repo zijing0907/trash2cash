@@ -124,6 +124,28 @@ export interface Card {
   week_points?: number;
 }
 
+/** A resident's own impact (Phase 9b), from weighed deposits only */
+export interface Milestone {
+  key: string;
+  title: string;
+  detail: string;
+  /** What the goal counts */
+  kind: "deposits" | "grams" | "bins";
+  goal: number;
+  /** Progress towards the goal, capped at the goal */
+  current: number;
+  reached_at: string | null;
+}
+
+export interface Impact {
+  weight_g: number;
+  deposits: number;
+  first_at: string | null;
+  /** Heaviest first */
+  streams: { stream_key: string; stream_name: string; weight_g: number }[];
+  milestones: Milestone[];
+}
+
 export interface Line {
   stream_key: string;
   weight_g: number;

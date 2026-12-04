@@ -10,12 +10,14 @@ from sqlalchemy.orm import Session, selectinload
 from .. import accounts
 from ..db import get_db
 from ..errors import api_error
+from ..impact import impact
 from ..models import Deposit, DropPoint, LedgerEntry, LedgerReason, Redemption, Reward, Stream, User
 from ..points import balance, redeem
 from ..schemas import (
     CardOut,
     ConfirmIn,
     DropPointOut,
+    ImpactOut,
     LedgerItem,
     LineOut,
     PointsPage,
@@ -67,6 +69,12 @@ def my_card(user: User = Depends(current_user), db: Session = Depends(get_db)):
     )
     return {"display_name": user.display_name, "member_code": user.member_code, "balance": balance(db, user.id),
             "week_points": int(earned)}  # fmt: skip
+
+
+@router.get("/me/impact", response_model=ImpactOut)
+def my_impact(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """What the resident has handed in, by bin, and the milestones it has reached (weighed deposits only)."""
+    return impact(db, user.id)
 
 
 @router.get("/me/points", response_model=PointsPage)

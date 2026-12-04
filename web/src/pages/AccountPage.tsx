@@ -15,6 +15,7 @@ import { remember, remembered } from "../lib/motion";
 import type { Card } from "../lib/types";
 import { ScanHistory } from "./HistoryPage";
 import { YourAccount } from "./YourAccount";
+import { YourImpact } from "./YourImpact";
 
 export function AccountPage() {
   const { data: me, isPending } = useMe();
@@ -39,6 +40,7 @@ export function AccountPage() {
         <h1>Hi {me.display_name}</h1>
       </header>
       <MemberCard />
+      <YourImpact />
       <PointsHistory />
       <Vouchers />
       <ScanHistory />

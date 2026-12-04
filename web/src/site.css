@@ -2987,6 +2987,7 @@ code {
   margin: 0;
   padding: var(--space-sm) var(--space-md);
   overflow-x: auto;
+  max-width: 44rem;
   border-left: var(--rule-heavy) solid var(--color-ink);
   background: var(--color-paper-2);
 }
@@ -3386,4 +3387,130 @@ code {
   font: var(--display-weight) var(--text-2xl) / 1 var(--font-display);
   font-variation-settings: "wdth" 75, "opsz" 48;
   letter-spacing: -0.01em;
+}
+
+/* ---- Your impact and milestones (/me), Phase 9b: one big weighed figure, a bar per bin, a ruled list -------- */
+.impact__lead {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 44rem;
+}
+.impact__total {
+  font-size: var(--text-display-s);
+  line-height: 1;
+}
+.impact__sub {
+  max-width: 48ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+.impact__bins {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.impact__bins li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 5.5rem;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.impact__bins .num {
+  text-align: right;
+}
+.impact__bar {
+  height: 10px;
+  background: var(--color-paper-3);
+}
+.impact__fill {
+  display: block;
+  height: 100%;
+  background: var(--bin, var(--color-ink));
+}
+.milestones {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.milestones__head {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  font-size: var(--text-xl);
+}
+.milestones__head .muted {
+  font: 500 var(--text-sm) / 1.2 var(--font-display);
+}
+.milestones__next {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  max-width: 44rem;
+  border-left: var(--rule-heavy) solid var(--color-ink);
+  background: var(--color-paper-2);
+}
+.milestones__next .progress {
+  max-width: 24rem;
+}
+.milestones__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule-hair) solid var(--color-rule-2);
+  list-style: none;
+}
+.milestone {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0 var(--space-xs);
+  align-items: center;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+}
+.milestone__mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: 50%;
+}
+.milestone__title {
+  font: 500 var(--text-md) / 1.2 var(--font-display);
+}
+.milestone__when {
+  grid-column: 2;
+}
+.milestone--reached {
+  color: var(--color-ink);
+}
+.milestone--reached .milestone__mark {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+@media (max-width: 40rem) {
+  /* On a phone, the bin and its weight share a line and the bar runs full width under them, so a long bin
+     name ("Textile donation") never runs into its bar */
+  .impact__bins li {
+    grid-template-areas: "bin kg" "bar bar";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3xs) var(--space-sm);
+  }
+  .impact__bins li > :first-child {
+    grid-area: bin;
+  }
+  .impact__bins .impact__bar {
+    grid-area: bar;
+  }
+  .impact__bins .num {
+    grid-area: kg;
+  }
+  .milestones__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
