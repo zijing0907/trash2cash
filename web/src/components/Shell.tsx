@@ -130,7 +130,7 @@ export function Shell() {
         </p>
       )}
 
-      <main id="main" className="site-main">
+      <main id="main" className={pathname === "/" ? "site-main site-main--front" : "site-main"}>
         <Outlet />
       </main>
 
