@@ -4,7 +4,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 
 ## System
 - Genre: editorial
-- Shape of the first page: Narrative Workflow (/); Long Document (/model); app screen (/scan, /guide, /me, /login, /signup)
+- Shape of the first page: Front Page (/, since Phase 10); Long Document (/model); app screen (/scan, /guide, /me, /login, /signup)
 - Theme: Editorial
 - Axes: light/display-condensed/chromatic-green · posture: restrained
 
@@ -22,6 +22,27 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 }
 ```
 The spacing scale, the type scale, the easings and the durations are the scaffold's and live in `src/tokens.css`.
+
+## Newspaper parts (Phase 10)
+The app reads like a newspaper. These parts are the system; add to them, don't invent new ones.
+- **Nameplate:** only on the front page (/), where the masthead's small wordmark steps aside. The display face at
+  800, "wdth" 75, as wide as the page on a phone (`26.5cqi`), centred between two "ears" on a wide screen and
+  capped at 9rem so the Scan button stays on the first screen. Heavy rule under it.
+- **Dateline:** today's date and "Malaysia" on the left, the motto on the right, hairline under. Only true facts:
+  no edition numbers, no towns we do not know.
+- **Ticker:** an ink strip in capitals (`.ticker`), the one place capitals appear in small type, because it is
+  read as a market board. A resident's real points, what they earned this week (`--color-ticker-up`, the only
+  green on ink) and the distance to the next reward; for guests, the offer. Separators are drawn in CSS with
+  empty alt text, so screen readers do not read out dots.
+- **Lead and news:** one headline question, a serif standfirst, one full-width ink button. Beside it on a wide
+  screen (under it on a phone) the news: headlines that carry their own label ("356 kg recycled last week"),
+  never an eyebrow over a heading, and "more" links whose arrow is an icon.
+- **Story:** the scan answer is a story. The bin is the headline in capitals (line-height 1), the item is a serif
+  subhead ("It's plastic."), the confidence sits beside its bar, the steps are numbered, the photo has a
+  caption with the model's version and speed.
+- **Labels stay in sentence case.** Small capitals tracked out are harder to read; the newspaper voice comes from
+  the rules, the nameplate and the type, not from shouting.
+- **Colophon:** the footer has the heavy rule and the name, small.
 
 ## Data colours
 The seven Malaysian bin colours (`--color-bin-blue`, `-brown`, `-orange`, `-ewaste`, `-textile`, `-food`,

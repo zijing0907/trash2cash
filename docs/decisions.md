@@ -644,3 +644,28 @@ One entry per milestone: what was chosen, the alternatives, and why.
   weights already weighed still add up on the board, the forecast and the community page. The only admin cannot
   delete their account.
 
+## Phase 10: the newspaper front page (4 Dec 2026)
+
+### 13.1 From a long story to one front page
+- **Chose:** the home page had seven sections explaining everything. The people who open it are residents on a
+  phone, so it is now a front page: the nameplate, the date, a points ticker, one headline question, one button,
+  and two news items. How the model works (the scan screen, "not sure", the heat map, corrections) moved to
+  /model; the bins are on /guide. The design came from a mockup the team chose and a step-by-step guide written
+  against this code; both were checked against the real code before building.
+- **Only true things on it:** the mockup's edition number and town were left out (we have neither); the ticker's
+  "this week" is points actually earned from weighed items in the last 7 days (a new `week_points` on
+  `/api/me/card`); the news is this month's weighed total, or last week's early in a month, and the item asked
+  about most, both from the community figures with their privacy floor, and labelled as demo data when they are.
+  Staff, who earn no points, get no ticker; guests get the offer.
+- **Within the design rules:** the mockup's small capital labels became sentence case (capitals at that size are
+  harder to read, and the design rules allow capitals only for the nameplate, headlines and the ticker); labels
+  over headlines became headlines that say the news themselves; arrows and separator dots are icons or drawn,
+  so screen readers do not read them out; the bin's name in capitals got a line height of 1. On a wide screen
+  the nameplate is capped and centred between its ears, so the Scan button stays on the first screen. The design
+  lint finds nothing, and axe finds no violations on any page.
+- **The scan answer as a story:** the bin is the headline in capitals, the item a serif subhead ("It's
+  plastic."), the confidence sits by its bar, the steps are numbered, the photo has a caption with the model
+  version and how long it took, and "Find nearest drop-off" is a full-width button.
+- **Smaller menus:** residents and guests see Scan, Map, Rewards and Bin guide; Community is in the footer and
+  on the front page. The phone's tab bar keeps Scan in the middle, under the thumb (the mockup put it first).
+

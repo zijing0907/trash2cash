@@ -14,11 +14,16 @@ need a pickup.
 > (Phase 6b), the community page with what people find confusing (Phase 7), animations and ease of use (Phase 8),
 > a review queue for donated photos with a training-data download (Phase 5a), and retraining from those photos
 > with a test the new model must pass before it replaces the old one (Phase 5b), and polish: where to take a scanned
-> item, each role's own first screen, password reset, and downloading or deleting your data (Phase 9a). Next: your
-> impact and notifications (Phase 9b), then the model in the browser and a public link. Bahasa Melayu is set aside.
+> item, each role's own first screen, password reset, and downloading or deleting your data (Phase 9a), and a
+> newspaper front page with a points ticker, the scan answer written as a story (Phase 10). Next: your impact and
+> notifications (Phase 9b), then the model in the browser and a public link. Bahasa Melayu is set aside.
 
 ## What works today
 
+- **A front page, not a brochure:** the home page reads like a newspaper's front page: the nameplate, today's
+  date, a ticker with your points, what you earned this week and how far the next reward is, one question
+  ("Which bin does it go in?") and one button. Beside it, the news from what people really weighed in and asked
+  about. How the model works has its own page.
 - **Scan:** open the camera inside the page, with the square the model reads drawn over it, or take or upload a
   photo (JPEG, PNG, WebP or iPhone HEIC). Photos are shrunk to 1600 pixels before upload. The app shows which bin
   the item goes in and how to prepare it. Below a confidence threshold chosen on validation data, it says
