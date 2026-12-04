@@ -2080,6 +2080,7 @@ figcaption {
 .search-row {
   display: grid;
   grid-template-columns: minmax(0, 28rem) auto;
+  justify-content: start; /* the button keeps its own width instead of taking the rest of the row */
   gap: var(--space-sm);
   align-items: end;
 }
@@ -3513,5 +3514,359 @@ code {
   }
   .milestones__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Recycling certificates (/me, /admin/setup, /verify/…), Phase 9b, part 2: a period picker set like a newspaper's
+   section tabs, a proof of the certificate as a ruled panel, issued ones as a ruled list ------------------------ */
+.certs__intro {
+  max-width: 60ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+.certs__new {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 44rem;
+}
+.periods {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.periods__options {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  border-bottom: var(--rule-hair) solid var(--color-ink);
+}
+.periods__option {
+  position: relative;
+  cursor: pointer;
+}
+.periods__option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.periods__option span {
+  display: block;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  font: 500 var(--text-sm) / 1.2 var(--font-display);
+  color: var(--color-ink-2);
+}
+.periods__option:hover span {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+.periods__option input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.periods__option input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.periods__range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12rem));
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+.cert-preview {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-top: var(--rule-heavy) solid var(--color-ink);
+  border-bottom: var(--rule-hair) solid var(--color-ink);
+  background: var(--color-paper-2);
+}
+.cert-preview--empty {
+  border-top-color: var(--color-rule-2);
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+.cert-preview__level {
+  font: var(--display-weight) var(--text-3xl) / 1.05 var(--font-display);
+  font-variation-settings:
+    "wdth" 85,
+    "opsz" 48;
+  letter-spacing: var(--tracking-display);
+}
+.cert-preview__figures,
+.verify__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-xs) 0 0;
+  border-top: var(--rule-hair) solid var(--color-rule-2);
+}
+.cert-preview__figures > div,
+.verify__figures > div {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+}
+.cert-preview__figures > div + div,
+.verify__figures > div + div {
+  padding-left: var(--space-sm);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+.cert-preview__figures dt,
+.verify__figures dt,
+.verify__facts dt {
+  color: var(--color-muted);
+  font: 500 var(--text-sm) / 1.3 var(--font-display);
+}
+.cert-preview__figures dd,
+.verify__figures dd {
+  margin: var(--space-3xs) 0 0;
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+.cert-preview__bins,
+.verify__bins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cert-preview__bins li {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+.certs__issued {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+.certs__issued-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.certs__issued-head h3 {
+  font-size: var(--text-xl);
+}
+.certs__hidden-toggle {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-items: center;
+  font-family: var(--font-display);
+}
+.cert-list {
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  list-style: none;
+}
+.cert-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-md);
+  align-items: start;
+  padding: var(--space-md) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.cert-row__main {
+  display: grid;
+  gap: var(--space-3xs);
+}
+.cert-row__level {
+  font: 600 var(--text-lg) / 1.2 var(--font-display);
+}
+.cert-row__what {
+  color: var(--color-ink-2);
+}
+.cert-row__code,
+.verify__code {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.cert-row__request {
+  padding-left: var(--space-xs);
+  border-left: var(--rule-heavy) solid var(--color-bin-orange);
+  color: var(--color-ink-2);
+}
+.cert-row__status {
+  display: grid;
+  gap: var(--space-3xs);
+  justify-items: end;
+}
+.cert-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-xs);
+}
+.cert-row__ask {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-xs);
+  max-width: 36rem;
+}
+.cert-row__ask-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+.cert-row--revoked .cert-row__level,
+.cert-row--revoked .cert-row__what {
+  color: var(--color-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.cert-status {
+  padding: var(--space-3xs) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-success);
+  color: var(--color-success);
+  font: 600 var(--text-sm) / 1.3 var(--font-display);
+}
+.cert-status--revoked {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+.cert-status--pending {
+  border-color: var(--color-bin-orange);
+  color: var(--color-bin-orange);
+}
+
+/* The public check page: a verdict as a banner headline, then the certificate's own words */
+.verify {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 46rem;
+  padding-block: var(--space-xl) var(--space-3xl);
+}
+.verify__mast {
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--rule-heavy) solid var(--color-ink);
+}
+.verify__status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  padding: var(--space-lg);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.verify__status h1 {
+  color: inherit;
+  font-size: var(--text-display-s);
+  line-height: 1;
+}
+.verify__status p {
+  max-width: 52ch;
+  margin-top: var(--space-xs);
+  font-size: var(--text-md);
+}
+.verify__status--valid {
+  background: var(--color-success);
+}
+.verify__status--revoked,
+.verify__status--invalid {
+  background: var(--color-error);
+}
+.verify__status--error {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.verify__cert {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-lg) 0;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  border-bottom: var(--rule-heavy) solid var(--color-ink);
+}
+.verify__level {
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-3xl);
+}
+.verify__name {
+  font: italic 400 var(--text-2xl) / 1.15 var(--font-body);
+}
+.verify__note {
+  margin-bottom: var(--space-sm);
+}
+/* One table of bins: the bin, what it takes, the weight, lined up across rows. On a phone the weight sits beside
+   the bin and what it takes goes underneath, so nothing wraps a word at a time */
+.verify__bins {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-sm);
+  margin-top: var(--space-xs);
+}
+.verify__bins li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+.verify__bins .num {
+  text-align: right;
+}
+@media (max-width: 40rem) {
+  .verify__bins {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+  }
+  .verify__bins li {
+    grid-template-areas: "bin kg" "what what";
+    row-gap: 0;
+  }
+  .verify__bins li > :first-child {
+    grid-area: bin;
+  }
+  .verify__bins li > .muted {
+    grid-area: what;
+    font-size: var(--text-sm);
+  }
+  .verify__bins .num {
+    grid-area: kg;
+  }
+}
+.verify__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-md) 0 0;
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule-2);
+}
+.verify__facts dd {
+  margin: var(--space-3xs) 0 0;
+}
+.verify__statement {
+  max-width: 60ch;
+  margin-top: var(--space-md);
+  color: var(--color-ink-2);
+}
+@media (max-width: 40rem) {
+  .cert-preview {
+    padding-inline: var(--space-md);
+  }
+  .cert-preview__figures dd,
+  .verify__figures dd {
+    font-size: var(--text-xl);
+  }
+  .periods__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .periods__option span {
+    padding-inline: var(--space-sm);
+    text-align: center;
+  }
+  .verify__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .verify__status {
+    padding: var(--space-md);
   }
 }

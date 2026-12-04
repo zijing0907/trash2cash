@@ -1,5 +1,6 @@
 # Runtime dependencies of the main API (pinned for repeatable builds)
 fastapi==0.165.0
+opentelemetry-api==1.45.2  # needed by FastAPI; held back because 1.46.0 makes every request fail (HTTP 500)
 uvicorn==0.54.0
 python-multipart==0.0.34   # file uploads (multipart/form-data)
 sqlalchemy==2.1.9
@@ -9,3 +10,4 @@ argon2-cffi==25.1.0        # password hashing (Argon2id)
 pyjwt==2.15.1              # signed session cookie
 httpx2==2.16.2             # HTTP client for calling ml-service (also what FastAPI's TestClient uses)
 email-validator==2.4.0     # validates e-mail addresses in sign-up
+reportlab==5.1.3           # certificate PDFs, with the app's fonts embedded and a QR code (Phase 9b, part 2)

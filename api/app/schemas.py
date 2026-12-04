@@ -1,7 +1,7 @@
 """Request and response shapes. They also produce the interactive documentation at /api/docs."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -312,3 +312,95 @@ class DropPointAdmin(BaseModel):
     active: bool
     is_demo: bool
     bins: list[BinOut]
+
+
+class CertificateIn(BaseModel):
+    """Which period to certify. Only the period: every figure is worked out on the server."""
+
+    period: str = Field(pattern="^(all|year|month|custom)$", description="all, year, month or custom")
+    start: date | None = Field(None, alias="from", description="First day of a custom range (local day)")
+    end: date | None = Field(None, alias="to", description="Last day of a custom range (local day, included)")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class NextLevelOut(BaseModel):
+    level: str
+    title: str
+    grams_to_go: int | None
+
+
+class CertificatePreviewOut(BaseModel):
+    eligible: bool = Field(description="At least one weighed drop-off in the period")
+    level: str | None
+    level_title: str | None
+    next_level: NextLevelOut | None
+    period: str
+    period_label: str
+    period_from: date
+    period_to: date
+    weight_g: int
+    deposits: int
+    streams: list[ImpactStreamOut]
+
+
+class CertificatePublicOut(BaseModel):
+    """What the public check page shows: only what is printed on the certificate."""
+
+    status: str = Field(description="valid or revoked")
+    issuer: str
+    code: str
+    level: str
+    level_title: str
+    name: str
+    name_note: str
+    period_label: str
+    period_from: date
+    period_to: date
+    weight_g: int
+    deposits: int
+    streams: list[ImpactStreamOut]
+    issued_at: datetime
+    revoked_at: datetime | None
+    statement: str
+
+
+class CertificateOut(CertificatePublicOut):
+    """The owner's view: adds the check link and their own housekeeping."""
+
+    check_url: str
+    hidden: bool
+    revoke_requested_at: datetime | None
+    revoke_reason: str | None
+
+
+class CertificateIssuedOut(CertificateOut):
+    created: bool = Field(description="False when the same figures were already certified and that one came back")
+
+
+class RevokeRequestIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300)
+
+
+class RevokeIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300, description="Kept with the certificate for the audit trail")
+
+
+class CertificateAdminOut(BaseModel):
+    code: str
+    level: str
+    level_title: str
+    name: str
+    owner_email: str
+    period_label: str
+    period_from: date
+    period_to: date
+    weight_g: int
+    deposits: int
+    issued_at: datetime
+    status: str
+    revoke_requested_at: datetime | None
+    revoke_request_reason: str | None
+    revoked_at: datetime | None
+    revoked_by: str | None
+    revoke_reason: str | None

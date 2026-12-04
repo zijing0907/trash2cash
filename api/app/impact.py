@@ -8,7 +8,7 @@ each milestone was reached are read back from the deposits every time, so they c
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .models import Deposit, DepositLine, Stream
@@ -32,6 +32,42 @@ MILESTONES: tuple[Milestone, ...] = (
     Milestone("kg_50", "50 kg", "50 kg of sorted recycling, weighed and counted.", "grams", 50_000),
     Milestone("kg_100", "100 kg", "100 kg: about a tenth of a tonne kept out of landfill.", "grams", 100_000),
 )
+
+
+def milestone(key: str) -> Milestone:
+    return next(m for m in MILESTONES if m.key == key)
+
+
+def streams_out(db: Session, by_stream: dict[str, int]) -> list[dict]:
+    """Grams per bin as a list, heaviest first, each with the bin's name."""
+    names = dict(db.execute(select(Stream.key, Stream.name)).all())
+    sort = dict(db.execute(select(Stream.key, Stream.sort)).all())
+    ordered = sorted(by_stream.items(), key=lambda kv: (-kv[1], sort.get(kv[0], 99)))
+    return [{"stream_key": k, "stream_name": names.get(k, k), "weight_g": g} for k, g in ordered]
+
+
+def weighed_totals(db: Session, user_id: int, start: datetime | None = None, end: datetime | None = None) -> dict:
+    """The resident's weighed deposits from `start` (included) to `end` (excluded), both UTC: how many, how heavy,
+    and how heavy per bin. The same rows as impact() and the points ledger: a deposit only exists once staff have
+    weighed and confirmed it, so there is no pending or rejected deposit to leave out."""
+    where = [Deposit.resident_id == user_id]
+    if start is not None:
+        where.append(Deposit.created_at >= start)
+    if end is not None:
+        where.append(Deposit.created_at < end)
+    count = db.scalar(select(func.count(Deposit.id)).where(*where)) or 0
+    by_stream = dict(
+        db.execute(
+            select(DepositLine.stream_key, func.sum(DepositLine.weight_g))
+            .join(Deposit, Deposit.id == DepositLine.deposit_id)
+            .where(*where)
+            .group_by(DepositLine.stream_key)
+        ).all()
+    )
+    by_stream = {k: int(v) for k, v in by_stream.items()}
+    first_at = db.scalar(select(func.min(Deposit.created_at)).where(*where))
+    return {"weight_g": sum(by_stream.values()), "deposits": int(count), "first_at": first_at,
+            "streams": streams_out(db, by_stream)}  # fmt: skip
 
 
 def impact(db: Session, user_id: int) -> dict:
@@ -63,15 +99,11 @@ def impact(db: Session, user_id: int) -> dict:
                 reached[m.key] = d.created_at
     totals = {"deposits": count, "grams": grams, "bins": len(bins)}
 
-    names = dict(db.execute(select(Stream.key, Stream.name)).all())
-    sort = dict(db.execute(select(Stream.key, Stream.sort)).all())
-    streams = sorted(by_stream.items(), key=lambda kv: (-kv[1], sort.get(kv[0], 99)))
-
     return {
         "weight_g": grams,
         "deposits": count,
         "first_at": deposits[0].created_at if deposits else None,
-        "streams": [{"stream_key": k, "stream_name": names.get(k, k), "weight_g": g} for k, g in streams],
+        "streams": streams_out(db, by_stream),
         "milestones": [
             {
                 "key": m.key,

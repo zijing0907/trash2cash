@@ -22,10 +22,13 @@ from pathlib import Path
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from .certificates import TITLES as CERTIFICATE_TITLES
+from .certificates import revoke_all_for_deleted_account
 from .errors import api_error
 from .home import OPEN as OPEN_HOME
 from .models import (
     BinReport,
+    Certificate,
     Deposit,
     HomePickup,
     HomeStatus,
@@ -134,6 +137,9 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
     vouchers = db.scalars(select(Redemption).where(Redemption.user_id == user.id).order_by(Redemption.created_at)).all()
     reports = db.scalars(select(BinReport).where(BinReport.user_id == user.id).order_by(BinReport.created_at)).all()
     home = db.scalars(select(HomePickup).where(HomePickup.resident_id == user.id).order_by(HomePickup.created_at)).all()
+    certificates = db.scalars(
+        select(Certificate).where(Certificate.user_id == user.id).order_by(Certificate.issued_at)
+    ).all()
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -242,6 +248,26 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
                 ["booked_at", "day", "slot", "status", "address", "lat", "lng", "note", "rough_kg", "photo"],
             ),
         )
+        z.writestr(
+            "certificates.csv",
+            _csv(
+                [
+                    {
+                        "issued_at": _iso(c.issued_at),
+                        "certificate_id": c.code,
+                        "level": CERTIFICATE_TITLES[c.level],
+                        "name_on_it": c.name,
+                        "from": c.period_from.isoformat(),
+                        "to": c.period_to.isoformat(),
+                        "kg": f"{c.weight_g / 1000:.3f}",
+                        "drop_offs": c.deposits,
+                        "revoked_at": _iso(c.revoked_at),
+                    }
+                    for c in certificates
+                ],
+                ["issued_at", "certificate_id", "level", "name_on_it", "from", "to", "kg", "drop_offs", "revoked_at"],
+            ),
+        )
         z.writestr("README.txt", "\n".join([
             f"Your Trash2Cash data, downloaded {now:%Y-%m-%d %H:%M} UTC.",
             "",
@@ -252,6 +278,7 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
             "vouchers.csv      rewards you claimed",
             "bin_reports.csv   bins you reported full, with your photos",
             "home_pickups.csv  home pickups you booked, with your photos",
+            "certificates.csv  recycling certificates you were issued",
             "",
             "Scans made without logging in cannot be linked to you, so they are not here. Records you made as",
             "staff (weighing other people's items, collecting bins) belong to the service and are not included.",
@@ -298,6 +325,8 @@ def delete_account(db: Session, user: User, media_dir: Path, now: datetime) -> N
     ):
         h.status, h.collector_id, h.taken_at = HomeStatus.requested, None, None
     db.execute(update(PasswordReset).where(PasswordReset.user_id == user.id).values(used_at=now))
+    # Certificates stop checking as valid and lose the name; the rows stay for the audit trail
+    revoke_all_for_deleted_account(db, user, now)
 
     user.email = f"deleted-{user.id}@deleted.invalid"
     user.display_name = "Deleted account"
