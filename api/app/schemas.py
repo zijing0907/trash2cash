@@ -132,6 +132,7 @@ class CardOut(BaseModel):
     display_name: str
     member_code: str
     balance: int
+    week_points: int = Field(0, description="Points earned from weighed items in the last 7 days (Phase 10 ticker)")
 
 
 class LineOut(BaseModel):

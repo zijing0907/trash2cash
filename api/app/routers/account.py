@@ -1,16 +1,16 @@
 """Residents: member card, points history, rewards. Public: the bins and the drop-off points."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from .. import accounts
 from ..db import get_db
 from ..errors import api_error
-from ..models import Deposit, DropPoint, LedgerEntry, Redemption, Reward, Stream, User
+from ..models import Deposit, DropPoint, LedgerEntry, LedgerReason, Redemption, Reward, Stream, User
 from ..points import balance, redeem
 from ..schemas import (
     CardOut,
@@ -59,7 +59,14 @@ def drop_points(db: Session = Depends(get_db)):
 
 @router.get("/me/card", response_model=CardOut)
 def my_card(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return {"display_name": user.display_name, "member_code": user.member_code, "balance": balance(db, user.id)}
+    since = datetime.now(UTC) - timedelta(days=7)
+    earned = db.scalar(
+        select(func.coalesce(func.sum(LedgerEntry.delta), 0)).where(
+            LedgerEntry.user_id == user.id, LedgerEntry.reason == LedgerReason.deposit, LedgerEntry.created_at >= since
+        )
+    )
+    return {"display_name": user.display_name, "member_code": user.member_code, "balance": balance(db, user.id),
+            "week_points": int(earned)}  # fmt: skip
 
 
 @router.get("/me/points", response_model=PointsPage)
