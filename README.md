@@ -6,18 +6,33 @@ textile, food waste or general waste), and the resident earns points when an ope
 verifies the items at a drop-off point. Admins see how full each drop-off point is and when it will
 need a pickup.
 
-> **Status:** work in progress. Done: the ML service (Milestone 1), the API and web app with the full scan
-> flow (Milestone 2), the trained model, drop-off deposits with points and rewards (Milestone 3), the admin
-> pickup board (Milestone 4), voucher collection and drop-off point setup (Phase 1), the live camera scan
-> with bin-level answers and the battery warning (Phase 2), and the drop-off map with pickup jobs for collectors
-> (Phase 4), "bin full" reports with a forecast that corrects itself (Phase 6a), and home pickup requests
-> (Phase 6b), the community page with what people find confusing (Phase 7), animations and ease of use (Phase 8),
-> a review queue for donated photos with a training-data download (Phase 5a), and retraining from those photos
-> with a test the new model must pass before it replaces the old one (Phase 5b), and polish: where to take a scanned
-> item, each role's own first screen, password reset, and downloading or deleting your data (Phase 9a), and a
-> newspaper front page with a points ticker, the scan answer written as a story (Phase 10), and your impact with
-> milestones on the account page (Phase 9b, part 1). Next: the verifiable certificate and notifications (rest of
-> Phase 9b), then the model in the browser and a public link. Bahasa Melayu is set aside.
+## Problem
+
+Malaysia's national recycling rate was 35.4% in 2023, according to SWCorp
+([Asia News Network](https://asianews.network/40-of-malaysias-trash-is-recyclable/)), short of the 40% target set
+for 2025 ([The Star](https://www.thestar.com.my/news/focus/2021/10/24/malaysia-is-on-track-to-achieve-a-40-recycling-rate-by-2025)).
+Recycling fails at the bin, not at the plant:
+
+- **People are not sure which bin.** Many want to recycle but don't know what goes where. One wrong item or
+  unrinsed container spoils a whole bag, and sorting it by hand later costs money.
+- **There is little reason to bother.** Sorting takes effort, and the household gets nothing back for it.
+- **Nobody knows when a bin is full.** Without sensors, collectors find out by driving there, so bins overflow or
+  trucks come too early.
+
+## Objectives
+
+1. **Answer "which bin?" from one photo, in seconds,** with a CNN trained from scratch on 12 kinds of household
+   waste, and say "not sure" instead of guessing.
+2. **Reward recycling with points that cannot be faked:** points come only when staff weigh the items at a
+   drop-off point, never from a photo alone.
+3. **Empty bins before they overflow:** forecast each bin's fill from what was weighed in, correct it with the
+   truck's scale and residents' "bin full" reports, and give collectors the day's run.
+4. **Keep the model improving from real photos:** a reviewer checks every donated photo, and a new model replaces
+   the old one only after it passes a fair test.
+5. **Respect people's data:** scan without an account, keep location in the browser, and let anyone download or
+   delete what is stored about them (Malaysia's PDPA).
+
+This serves SDG 11, *Sustainable cities and communities*, and its target 11.6 on municipal waste management.
 
 ## What works today
 
