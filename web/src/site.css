@@ -486,6 +486,11 @@ figcaption {
   .site-main {
     padding-bottom: calc(60px + var(--space-xl));
   }
+  /* The front page ends on its ink band, and the footer below already clears the tab bar: just enough paper for
+     the footer's heavy rule to read as its own line */
+  .site-main--front {
+    padding-bottom: var(--space-lg);
+  }
 }
 
 .colophon {
@@ -3191,6 +3196,7 @@ code {
 }
 @media (min-width: 60rem) {
   .front__standfirst {
+    max-width: 42ch; /* one line at 1280 px; narrower laptops wrap it into two even lines */
     font-size: var(--text-2xl);
   }
 }
