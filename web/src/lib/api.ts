@@ -1,6 +1,7 @@
 import type {
   Board,
   Card,
+  Impact,
   Community,
   Confusion,
   CollectorHomePickups,
@@ -113,6 +114,7 @@ export const api = {
   streams: () => request<Stream[]>("/streams"),
   dropPoints: () => request<DropPoint[]>("/points"),
   card: () => request<Card>("/me/card"),
+  impact: () => request<Impact>("/me/impact"),
   points: (before?: number | null) => request<PointsPage>(`/me/points?limit=20${before ? `&before=${before}` : ""}`),
   rewards: () => request<Reward[]>("/rewards"),
   redeem: (rewardId: number) => request<Redemption>(`/rewards/${rewardId}/redeem`, { method: "POST" }),

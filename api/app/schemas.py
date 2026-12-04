@@ -135,6 +135,32 @@ class CardOut(BaseModel):
     week_points: int = Field(0, description="Points earned from weighed items in the last 7 days (Phase 10 ticker)")
 
 
+class ImpactStreamOut(BaseModel):
+    stream_key: str
+    stream_name: str
+    weight_g: int
+
+
+class MilestoneOut(BaseModel):
+    key: str
+    title: str
+    detail: str
+    kind: str = Field(description="What the goal counts: deposits, grams or bins")
+    goal: int
+    current: int = Field(description="Progress towards the goal, capped at the goal")
+    reached_at: datetime | None
+
+
+class ImpactOut(BaseModel):
+    """A resident's own impact (Phase 9b), from weighed deposits only"""
+
+    weight_g: int
+    deposits: int
+    first_at: datetime | None
+    streams: list[ImpactStreamOut]
+    milestones: list[MilestoneOut]
+
+
 class LineOut(BaseModel):
     stream_key: str
     weight_g: int

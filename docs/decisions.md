@@ -669,3 +669,17 @@ One entry per milestone: what was chosen, the alternatives, and why.
 - **Smaller menus:** residents and guests see Scan, Map, Rewards and Bin guide; Community is in the footer and
   on the front page. The phone's tab bar keeps Scan in the middle, under the thumb (the mockup put it first).
 
+
+## Phase 9b, part 1: your impact and milestones (4 Dec 2026)
+
+### 14.1 Computed from weighed deposits, never stored
+- `GET /api/me/impact` returns the resident's total weight, the weight per bin (heaviest first), the number of
+  drop-offs and six milestones: first drop-off, 10 kg, three bins, ten drop-offs, 50 kg and 100 kg.
+- Only deposits count (drop-off counters and home pickups), the same rows that earn points. A scan, a photo or a
+  report never moves a milestone, so "weighed by staff" on the page is true.
+- Nothing new is stored and there is no migration: the figures and the day each milestone was reached are read
+  back from the deposits each time, walking them in order. They cannot drift from the ledger, and changing a
+  milestone's goal later re-dates it correctly for everyone.
+- On `/me` the section sits under the member card: one big figure, a bar per bin in the bin's own colour, the next
+  milestone with how far it is, then every milestone with the day it was reached or where it stands.
+- **Not yet:** the printable, verifiable certificate (part 2) and notifications (part 3).
