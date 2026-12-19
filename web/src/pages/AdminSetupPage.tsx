@@ -7,9 +7,9 @@ import { MapView } from "../components/MapView";
 import { RoleGate } from "../components/RoleGate";
 import { Button, ErrorNote, Spinner } from "../components/ui";
 import { api } from "../lib/api";
-import { dateTime, pts } from "../lib/format";
+import { dateTime, kg, pts } from "../lib/format";
 import { parseCoords } from "../lib/geo";
-import type { DropPoint, DropPointAdmin, Reward, Staff, Stream } from "../lib/types";
+import type { CertificateAdmin, DropPoint, DropPointAdmin, Reward, Staff, Stream } from "../lib/types";
 
 export function AdminSetupPage() {
   return (
@@ -30,6 +30,7 @@ export function AdminSetupPage() {
         <Rates />
         <Rewards />
         <StaffRoles />
+        <Certificates />
       </div>
     </RoleGate>
   );
@@ -577,5 +578,155 @@ function StaffRow({ user, points }: { user: Staff; points: DropPoint[] }) {
         </tr>
       )}
     </>
+  );
+}
+
+// The issue moment as the day it was in Malaysia, the same day the certificate prints
+const ISSUED = new Intl.DateTimeFormat("en-MY", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kuala_Lumpur",
+});
+
+/** Recycling certificates (Phase 9b, part 2): requests to revoke come here; only an admin can revoke, always with a reason
+ * that is kept for the record (it is never shown on the public check page). */
+function Certificates() {
+  const [requested, setRequested] = useState(true);
+  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
+  const list = useQuery({
+    queryKey: ["admin", "certificates", requested, search],
+    queryFn: () => api.adminCertificates(requested, search),
+  });
+  return (
+    <section className="account__section" aria-labelledby="certs-admin-head">
+      <h2 id="certs-admin-head">Certificates</h2>
+      <form
+        className="search-row"
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          setSearch(q);
+        }}
+      >
+        <label className="field">
+          <span>Find a certificate by ID, name or e-mail</span>
+          <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="T2C-…" />
+        </label>
+        <Button type="submit" variant="secondary">
+          Search
+        </Button>
+      </form>
+      <label className="certs__hidden-toggle small-print">
+        <input type="checkbox" checked={requested} onChange={(e) => setRequested(e.target.checked)} /> Only requests to
+        revoke
+      </label>
+      {list.isPending && <Spinner label="Loading…" />}
+      {list.error && <ErrorNote onRetry={() => void list.refetch()}>{list.error.message}</ErrorNote>}
+      {list.data && list.data.length === 0 && (
+        <p className="empty">{requested ? "No requests waiting." : "No certificates match."}</p>
+      )}
+      {list.data && list.data.length > 0 && (
+        <ol className="cert-list">
+          {list.data.map((c) => (
+            <AdminCertificateRow key={c.code} c={c} />
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function AdminCertificateRow({ c }: { c: CertificateAdmin }) {
+  const qc = useQueryClient();
+  const [revoking, setRevoking] = useState(false);
+  const [reason, setReason] = useState("");
+  const refresh = () => qc.invalidateQueries({ queryKey: ["admin", "certificates"] });
+  const revoke = useMutation({
+    mutationFn: () => api.revokeCertificate(c.code, reason),
+    onSuccess: () => {
+      setRevoking(false);
+      void refresh();
+    },
+  });
+  const dismiss = useMutation({
+    mutationFn: () => api.dismissRevocation(c.code),
+    onSuccess: () => void refresh(),
+  });
+  return (
+    <li className={c.status === "revoked" ? "cert-row cert-row--revoked" : "cert-row"}>
+      <div className="cert-row__main">
+        <span className="cert-row__level">{c.level_title}</span>
+        <span className="cert-row__what">
+          {kg(c.weight_g)} from {c.deposits} {c.deposits === 1 ? "drop-off" : "drop-offs"} ({c.period_label})
+        </span>
+        <span className="small-print">
+          {c.name}, {c.owner_email}
+        </span>
+        <span className="muted small-print">
+          <span className="cert-row__code">{c.code}</span> · issued {ISSUED.format(new Date(c.issued_at))}
+        </span>
+        {c.revoke_requested_at && c.status === "valid" && (
+          <span className="cert-row__request small-print">
+            Asked to revoke {dateTime(c.revoke_requested_at)}: “{c.revoke_request_reason}”
+          </span>
+        )}
+        {c.status === "revoked" && (
+          <span className="small-print muted">
+            Revoked {c.revoked_at ? dateTime(c.revoked_at) : ""} by {c.revoked_by ?? "an admin"}: {c.revoke_reason}
+          </span>
+        )}
+      </div>
+      <div className="cert-row__status">
+        <span className={c.status === "revoked" ? "cert-status cert-status--revoked" : "cert-status"}>
+          {c.status === "revoked" ? "Revoked" : "Valid"}
+        </span>
+      </div>
+      {c.status === "valid" && (
+        <div className="cert-row__actions">
+          {!revoking && (
+            <Button small variant="secondary" onClick={() => setRevoking(true)}>
+              Revoke…
+            </Button>
+          )}
+          {c.revoke_requested_at && (
+            <Button small variant="quiet" onClick={() => dismiss.mutate()} busy={dismiss.isPending}>
+              Turn down request
+            </Button>
+          )}
+        </div>
+      )}
+      {revoking && (
+        <form
+          className="cert-row__ask"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            revoke.mutate();
+          }}
+        >
+          <label className="field">
+            <span>Reason for revoking {c.code} (kept for the record, not shown publicly)</span>
+            <input
+              className="input"
+              value={reason}
+              minLength={5}
+              maxLength={300}
+              required
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+          <span className="cert-row__ask-actions">
+            <Button type="submit" small busy={revoke.isPending}>
+              Revoke for good
+            </Button>
+            <Button small variant="quiet" onClick={() => setRevoking(false)}>
+              Cancel
+            </Button>
+          </span>
+          {revoke.error && <span className="field__error">{revoke.error.message}</span>}
+        </form>
+      )}
+      {dismiss.error && <ErrorNote>{dismiss.error.message}</ErrorNote>}
+    </li>
   );
 }

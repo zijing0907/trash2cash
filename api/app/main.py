@@ -19,6 +19,7 @@ from .routers import (
     account,
     admin,
     auth,
+    certificates,
     collector,
     community,
     home,
@@ -49,6 +50,9 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
         app.state.ml = ml_client or MLClient(s.ml_service_url, s.ml_timeout_s)
         app.state.scan_limiter = RateLimiter(s.scan_rate_per_min)
         app.state.reset_limiter = RateLimiter(5, "requests")  # per IP, on "forgot password"
+        # Certificates (Phase 9b, part 2): issuing, per resident; the public check, per IP
+        app.state.certificate_limiter = RateLimiter(10, "certificate requests")
+        app.state.verify_limiter = RateLimiter(30, "checks")
         app.state.mailer = Mailer(s)
         yield
         app.state.ml.close()
@@ -97,6 +101,7 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
     api.include_router(community.router)
     api.include_router(review.router)
     api.include_router(model_check.router)
+    api.include_router(certificates.router)
     app.include_router(api)
     return app
 

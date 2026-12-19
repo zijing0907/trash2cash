@@ -590,3 +590,73 @@ export interface ModelOverview {
   rule: { min_photos: number; min_gain: number; min_class_photos: number; max_class_drop: number };
   checks: ModelCheckSummary[];
 }
+
+/** Recycling certificates (Phase 9b, part 2). Every figure comes from the server, from weighed deposits only. */
+export type CertificatePeriod = "all" | "year" | "month" | "custom";
+export type CertificateLevel = "participation" | "achievement" | "champion";
+
+export interface CertificatePreview {
+  eligible: boolean;
+  level: CertificateLevel | null;
+  level_title: string | null;
+  next_level: {
+    level: CertificateLevel;
+    title: string;
+    grams_to_go: number | null;
+  } | null;
+  period: CertificatePeriod;
+  period_label: string;
+  /** Local days, both included (YYYY-MM-DD) */
+  period_from: string;
+  period_to: string;
+  weight_g: number;
+  deposits: number;
+  streams: { stream_key: string; stream_name: string; weight_g: number }[];
+}
+
+/** What the public check page shows: only what is printed on the certificate */
+export interface CertificatePublic {
+  status: "valid" | "revoked";
+  issuer: string;
+  code: string;
+  level: CertificateLevel;
+  level_title: string;
+  name: string;
+  name_note: string;
+  period_label: string;
+  period_from: string;
+  period_to: string;
+  weight_g: number;
+  deposits: number;
+  streams: { stream_key: string; stream_name: string; weight_g: number }[];
+  issued_at: string;
+  revoked_at: string | null;
+  statement: string;
+}
+
+export interface Certificate extends CertificatePublic {
+  check_url: string;
+  hidden: boolean;
+  revoke_requested_at: string | null;
+  revoke_reason: string | null;
+}
+
+export interface CertificateAdmin {
+  code: string;
+  level: CertificateLevel;
+  level_title: string;
+  name: string;
+  owner_email: string;
+  period_label: string;
+  period_from: string;
+  period_to: string;
+  weight_g: number;
+  deposits: number;
+  issued_at: string;
+  status: "valid" | "revoked";
+  revoke_requested_at: string | null;
+  revoke_request_reason: string | null;
+  revoked_at: string | null;
+  revoked_by: string | null;
+  revoke_reason: string | null;
+}

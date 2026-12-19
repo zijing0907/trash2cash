@@ -30,7 +30,7 @@ The six ideas from the hackathon pitch, and how the app does each one today:
 | **Predictive logistics:** when bins will be full, the best time to collect | Each bin's fill is forecast from the weigh-ins and corrected by the truck's scale and "bin full" reports; today's run puts the most urgent drop-off points first. |
 | **Real-time recycling data** | The community page: what everyone recycled this month and week by week, updated with every weigh-in. |
 | **Revenue calculation** | The admin board shows this month's weight and what it is worth at buy-back prices. |
-| **Community dashboard and rewards** | Points for weighed items, rewards collected with a voucher code, and your impact with milestones on the account page. |
+| **Community dashboard and rewards** | Points for weighed items, rewards collected with a voucher code, your impact with milestones, and certificates with a QR code anyone can scan to check them. |
 
 Added since the pitch: a review of donated photos before they train the model, a test a retrained model must pass
 before it replaces the old one, and the right to download or delete your data (Malaysia's PDPA).
@@ -100,6 +100,13 @@ This serves SDG 11, *Sustainable cities and communities*, and its target 11.6 on
 - **Accounts that look after themselves:** each role starts on its own screen; "forgot password" e-mails a link
   that works once, for an hour (an admin can also hand one over in person); a new password signs out every other
   device; anyone can download everything stored about them, or delete their account (Malaysia's PDPA).
+- **Your impact:** on the account page, how much you have recycled, a bar per bin, and milestones (first drop-off,
+  10 kg, three bins, ten drop-offs, 50 kg, 100 kg) with the day each was reached. Only weighed drop-offs count.
+- **Certificates anyone can check:** pick a period (all time, this year, this month or your own dates), see what
+  the certificate would say, and download it as a PDF: Participation, Recycling Achievement (10 kg) or
+  Sustainability Champion (50 kg). Every figure comes from weighed drop-offs. Its QR code opens a public check
+  page that says *Verified* or *Revoked* and shows only what is printed on it. A certificate never changes once
+  issued; only an admin can revoke one, with a reason kept for the record.
 
 ## Origin
 
