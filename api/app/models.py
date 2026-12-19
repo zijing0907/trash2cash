@@ -57,6 +57,9 @@ class User(Base):
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Set when the person deleted their account: the row stays, anonymised, so weighed totals still add up
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Phase 9b, part 3: also e-mail the notifications about things that happen while the person is away. Off until
+    # they turn it on
+    email_notifications: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     scans: Mapped[list["Scan"]] = relationship(back_populates="user", foreign_keys="Scan.user_id")
     drop_point: Mapped["DropPoint | None"] = relationship()
@@ -467,3 +470,21 @@ class Certificate(Base):
 
     user: Mapped[User] = relationship(foreign_keys=[user_id])
     revoked_by: Mapped[User | None] = relationship(foreign_keys=[revoked_by_id])
+
+
+class Notification(Base):
+    """A message in a person's notifications (Phase 9b, part 3): their pickup was taken, points were credited, a new
+    job is waiting. The words are written when it is made and never change. They never name another person: the
+    page a notification links to shows who, so deleting an account leaves no name behind in someone else's list."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notifications_user_id_id", "user_id", "id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(30))  # see notifications.Kind
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(String(400))
+    link: Mapped[str] = mapped_column(String(200))  # a page in the app, e.g. /pickup
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

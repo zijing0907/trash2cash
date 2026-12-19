@@ -6,8 +6,8 @@ has an account. Setting a new password signs the person out everywhere else.
 
 Deleting an account (Malaysia's PDPA: a person may withdraw consent and ask for their data): the photos they gave
 are deleted from disk, their scans and reports are detached from them, open home pickups are cancelled and their
-address removed, and the account row is kept but anonymised, so the weights already weighed in still add up on
-the pickup board, the forecast and the community page. Nothing that names them is left.
+address removed, their notifications are deleted, and the account row is kept but anonymised, so the weights already
+weighed in still add up on the pickup board, the forecast and the community page. Nothing that names them is left.
 """
 
 import csv
@@ -19,9 +19,10 @@ import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from . import notifications
 from .certificates import TITLES as CERTIFICATE_TITLES
 from .certificates import revoke_all_for_deleted_account
 from .errors import api_error
@@ -35,6 +36,7 @@ from .models import (
     Job,
     JobStatus,
     LedgerEntry,
+    Notification,
     PasswordReset,
     Redemption,
     Role,
@@ -140,6 +142,7 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
     certificates = db.scalars(
         select(Certificate).where(Certificate.user_id == user.id).order_by(Certificate.issued_at)
     ).all()
+    notes = db.scalars(select(Notification).where(Notification.user_id == user.id).order_by(Notification.id)).all()
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -268,6 +271,16 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
                 ["issued_at", "certificate_id", "level", "name_on_it", "from", "to", "kg", "drop_offs", "revoked_at"],
             ),
         )
+        z.writestr(
+            "notifications.csv",
+            _csv(
+                [
+                    {"at": _iso(n.created_at), "title": n.title, "message": n.body, "read_at": _iso(n.read_at)}
+                    for n in notes
+                ],
+                ["at", "title", "message", "read_at"],
+            ),
+        )
         z.writestr("README.txt", "\n".join([
             f"Your Trash2Cash data, downloaded {now:%Y-%m-%d %H:%M} UTC.",
             "",
@@ -279,6 +292,7 @@ def export_zip(db: Session, user: User, media_dir: Path, now: datetime) -> bytes
             "bin_reports.csv   bins you reported full, with your photos",
             "home_pickups.csv  home pickups you booked, with your photos",
             "certificates.csv  recycling certificates you were issued",
+            "notifications.csv the notifications in your account, and when you read them",
             "",
             "Scans made without logging in cannot be linked to you, so they are not here. Records you made as",
             "staff (weighing other people's items, collecting bins) belong to the service and are not included.",
@@ -324,7 +338,9 @@ def delete_account(db: Session, user: User, media_dir: Path, now: datetime) -> N
         select(HomePickup).where(HomePickup.collector_id == user.id, HomePickup.status == HomeStatus.taken)
     ):
         h.status, h.collector_id, h.taken_at = HomeStatus.requested, None, None
+        notifications.home_pickup_released(db, h)  # the resident hears it needs a new collector
     db.execute(update(PasswordReset).where(PasswordReset.user_id == user.id).values(used_at=now))
+    db.execute(delete(Notification).where(Notification.user_id == user.id))
     # Certificates stop checking as valid and lose the name; the rows stay for the audit trail
     revoke_all_for_deleted_account(db, user, now)
 
@@ -333,4 +349,5 @@ def delete_account(db: Session, user: User, media_dir: Path, now: datetime) -> N
     user.password_hash = hash_password(secrets.token_urlsafe(32))  # nobody knows it
     user.member_code = new_member_code(db)  # the old card no longer works at a counter
     user.role, user.drop_point_id = Role.resident, None
+    user.email_notifications = False
     user.password_changed_at = user.deleted_at = now  # every session ends

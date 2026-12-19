@@ -3870,3 +3870,98 @@ code {
     padding: var(--space-md);
   }
 }
+
+/* ---- Notifications (Phase 9b, part 3) --------------------------------------------------------------------------- */
+.bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-ink);
+}
+.bell:hover {
+  color: var(--color-accent);
+}
+.bell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.bell__count {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: var(--space-2xs);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: 600 var(--text-xs) / 18px var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
+
+.inbox + .inbox {
+  margin-top: var(--space-xl);
+}
+.inbox__day {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-lg);
+}
+.inbox__item {
+  position: relative;
+  padding-block: var(--space-md);
+}
+.inbox__title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 400;
+}
+.inbox__item--new .inbox__title {
+  font-weight: 600;
+}
+.inbox__body {
+  max-width: 60ch;
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-ink-2);
+}
+.inbox__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-xs) 0 0;
+  color: var(--color-muted);
+  font: 500 var(--text-sm) / 1.3 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* The whole row opens the page it is about; the headline is the link */
+.inbox__link {
+  color: inherit;
+  text-decoration: none;
+}
+.inbox__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.inbox__item:hover .inbox__link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.inbox__link:focus-visible {
+  outline: none;
+}
+.inbox__item:has(.inbox__link:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.inbox ~ .btn {
+  margin-top: var(--space-lg);
+}
+.inbox__email-note {
+  max-width: 60ch;
+  margin-top: var(--space-xs);
+}

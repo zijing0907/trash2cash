@@ -28,8 +28,12 @@ serve the web app and proxy `/api` here (no CORS needed).
 | `POST /api/auth/forgot` | anyone | `{"email"}`: e-mails a link to set a new password (works once, for an hour). Always the same answer, so it never says whether an e-mail has an account; 3 links an hour per account, 5 requests a minute per IP. Without `SMTP_HOST` the link goes to the log |
 | `GET /api/auth/reset/{token}`, `POST /api/auth/reset` | anyone with the link | Check a link; `{"token", "password"}` sets the password, signs out every other session and logs this browser in. 410 when the link is used or expired |
 | `POST /api/auth/password` | logged in | `{"current", "password"}`: a new password; other devices are signed out, this one stays |
-| `GET /api/me/export` | logged in | A zip of everything stored about the person: account, scans and donated photos, drop-offs, points, vouchers, bin reports, home pickups (PDPA access) |
-| `POST /api/me/delete` | logged in | `{"password"}`: deletes the account (photos deleted, open pickups cancelled, address removed, the row anonymised so weighed totals still add up). 409 for the only admin |
+| `GET /api/me/export` | logged in | A zip of everything stored about the person: account, scans and donated photos, drop-offs, points, vouchers, bin reports, home pickups, certificates, notifications (PDPA access) |
+| `POST /api/me/delete` | logged in | `{"password"}`: deletes the account (photos and notifications deleted, open pickups cancelled, address removed, the row anonymised so weighed totals still add up). 409 for the only admin |
+| `GET /api/me/notifications?before=&limit=` | logged in | Own notifications, newest first, paged (`items`, `unread`, `next_before`) |
+| `GET /api/me/notifications/unread` | logged in | What the bell shows: how many are unread and the newest unread one. The web app asks every 30 s while the tab is in front |
+| `POST /api/me/notifications/read` | logged in | `{"up_to": id}`: marks that one and every older one read; one that arrived since stays unread |
+| `PUT /api/me/notifications/settings` | logged in | `{"email": true}`: also e-mail the notifications about things that happen while away (off by default; `email_notifications` on `/api/auth/me`) |
 | `POST /api/admin/users/{id}/reset-link` | admin | A one-time link to set a new password, valid for a day, to hand over in person when e-mail is not an option |
 | `POST /api/scans` | anyone (guests too) | Form: `file`, `zoom`, `donate`. Returns the stored scan (with the bin-level answer `top_bin`, `bin_confidence`, `bin_unsure`) plus `class_index`, `threshold`, `crop_box`, `battery_chance`, `battery_warning` |
 | `POST /api/explain` | anyone | Form: `file`, `class_index`, `zoom`. Grad-CAM PNG |

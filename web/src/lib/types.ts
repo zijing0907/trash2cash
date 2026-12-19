@@ -50,6 +50,8 @@ export interface User {
   created_at: string;
   member_code: string;
   drop_point_id: number | null;
+  /** Notifications about things that happen while away are e-mailed too (Phase 9b, part 3). Absent means off */
+  email_notifications?: boolean;
 }
 
 export interface ModelInfo {
@@ -659,4 +661,42 @@ export interface CertificateAdmin {
   revoked_at: string | null;
   revoked_by: string | null;
   revoke_reason: string | null;
+}
+
+// ---- Phase 9b, part 3: notifications ---------------------------------------------------------------------------
+
+export type NotificationKind =
+  | "deposit"
+  | "milestone"
+  | "pickup_taken"
+  | "pickup_released"
+  | "pickup_done"
+  | "pickup_missed"
+  | "certificate_revoked"
+  | "revoke_declined"
+  | "new_job"
+  | "new_home_pickup"
+  | "job_withdrawn"
+  | "revoke_requested";
+
+export interface AppNotification {
+  id: number;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  /** The page in the app it is about, e.g. /pickup */
+  link: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  unread: number;
+  next_before: number | null;
+}
+
+export interface Unread {
+  unread: number;
+  latest: AppNotification | null;
 }

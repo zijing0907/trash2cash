@@ -107,6 +107,11 @@ This serves SDG 11, *Sustainable cities and communities*, and its target 11.6 on
   Sustainability Champion (50 kg). Every figure comes from weighed drop-offs. Its QR code opens a public check
   page that says *Verified* or *Revoked* and shows only what is printed on it. A certificate never changes once
   issued; only an admin can revoke one, with a reason kept for the record.
+- **Notifications:** a bell at the top shows what is new. Residents hear when a collector takes, hands back or
+  misses their home pickup, when points are weighed in (and a reward comes within reach), when they reach a
+  milestone, and when an admin answers about a certificate. Collectors hear of new jobs and home pickups, admins of
+  requests to revoke a certificate. Something that arrives while the app is open pops up at the bottom. A copy by
+  e-mail is off until you turn it on, and only for news that happens while you are away.
 
 ## Origin
 

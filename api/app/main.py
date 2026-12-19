@@ -4,12 +4,15 @@ Run locally with:  uvicorn app.main:app --reload --port 8000
 """
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import event
 
+from . import notifications as notes
 from .config import Settings, load_settings
 from .db import make_engine, make_sessionmaker
 from .mail import Mailer
@@ -25,6 +28,7 @@ from .routers import (
     home,
     meta,
     model_check,
+    notifications,
     operator,
     public_map,
     reports,
@@ -54,7 +58,12 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
         app.state.certificate_limiter = RateLimiter(10, "certificate requests")
         app.state.verify_limiter = RateLimiter(30, "checks")
         app.state.mailer = Mailer(s)
+        # Notification e-mails (Phase 9b, part 3) go out after the commit, from here, so no request waits for SMTP
+        app.state.mail_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mail")
+        event.listen(app.state.sessionmaker, "after_commit", lambda db: notes.send_queued(app.state, db))
+        event.listen(app.state.sessionmaker, "after_rollback", lambda db: db.info.pop(notes.OUTBOX, None))
         yield
+        app.state.mail_pool.shutdown(wait=True)
         app.state.ml.close()
         app.state.engine.dispose()
 
@@ -102,6 +111,7 @@ def create_app(settings: Settings | None = None, ml_client: MLClient | None = No
     api.include_router(review.router)
     api.include_router(model_check.router)
     api.include_router(certificates.router)
+    api.include_router(notifications.router)
     app.include_router(api)
     return app
 

@@ -12,6 +12,7 @@ from pathlib import Path
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from . import notifications
 from .errors import api_error
 from .jobs import photo_kind
 from .models import Deposit, DepositLine, HomePickup, HomeStatus, LedgerEntry, LedgerReason, Slot, Stream, User
@@ -71,6 +72,7 @@ def request_pickup(
                      lng=lng, note=note.strip(), day=day, slot=slot, photo_path=name)  # fmt: skip
     db.add(req)
     db.flush()
+    notifications.home_pickup_booked(db, req, resident)
     return req
 
 
@@ -168,6 +170,7 @@ def take(db: Session, request_id: int, collector: User) -> None:
     ).rowcount
     if not taken:
         raise api_error(409, "pickup_not_open", "Another collector has taken this pickup, or it was cancelled.")
+    notifications.home_pickup_taken(db, req)
 
 
 def mine(db: Session, request_id: int, collector: User) -> HomePickup:
@@ -181,6 +184,7 @@ def mine(db: Session, request_id: int, collector: User) -> HomePickup:
 
 def release(db: Session, req: HomePickup) -> None:
     req.status, req.collector_id, req.taken_at = HomeStatus.requested, None, None
+    notifications.home_pickup_released(db, req)
 
 
 def finish(db: Session, req: HomePickup, status: HomeStatus) -> None:
@@ -202,6 +206,7 @@ def collect(db: Session, req: HomePickup, collector: User, lines: list[tuple[str
     if len(set(keys)) != len(keys):
         raise api_error(422, "duplicate_stream", "Each bin can appear once.")
     streams = {s.key: s for s in db.scalars(select(Stream).where(Stream.key.in_(keys)))}
+    before = notifications.standing(db, req.resident_id)
     deposit = Deposit(point_id=None, resident_id=req.resident_id, operator_id=collector.id, points=0)
     for key, grams in lines:
         if key not in streams:
@@ -217,9 +222,11 @@ def collect(db: Session, req: HomePickup, collector: User, lines: list[tuple[str
     db.add(LedgerEntry(user_id=req.resident_id, delta=deposit.points, reason=LedgerReason.deposit,
                        deposit_id=deposit.id))  # fmt: skip
     req.deposit_id, req.deposit = deposit.id, deposit
+    notifications.points_credited(db, req.resident, deposit, before, at_door=True)
     return deposit
 
 
 def missed(db: Session, req: HomePickup, reason: str) -> None:
     finish(db, req, HomeStatus.missed)
     req.missed_reason = reason.strip()
+    notifications.home_pickup_missed(db, req)

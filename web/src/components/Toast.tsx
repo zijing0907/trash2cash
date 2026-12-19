@@ -9,6 +9,7 @@ interface Toast {
   id: number;
   message: string;
   action?: ToastAction;
+  icon?: ReactNode;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -25,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback<ShowToast>(
     (message, options) => {
       const id = next.current++;
-      setToasts((all) => [...all.slice(-2), { id, message, action: options?.action }]);
+      setToasts((all) => [...all.slice(-2), { id, message, action: options?.action, icon: options?.icon }]);
       timers.current.set(
         id,
         setTimeout(() => dismiss(id), options?.ms ?? (options?.action ? 6000 : 3500)),
@@ -45,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className="toast">
-            <DrawnCheck />
+            {t.icon ?? <DrawnCheck />}
             <span className="toast__text">{t.message}</span>
             {t.action && (
               <button

@@ -12,6 +12,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/rewards/, "Rewards"],
   [/^\/pickup/, "Book a home pickup"],
   [/^\/me/, "My account"],
+  [/^\/notifications/, "Notifications"],
   [/^\/operator/, "Weigh-in"],
   [/^\/collect/, "Pickup jobs"],
   [/^\/review/, "Review donated photos"],
