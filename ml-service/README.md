@@ -68,8 +68,12 @@ python -m venv .venv
 Activate it: `.venv\Scripts\Activate.ps1` in PowerShell, or `source .venv/bin/activate` on macOS/Linux. Then:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.lock
 ```
+
+The lock holds every package at the exact version CI and the Docker image use. To add or update a package,
+edit `requirements.txt` (or `requirements-dev.txt` for test tools), then run `sh scripts/lock-python.sh` from
+the repository root (it needs [uv](https://docs.astral.sh/uv/): `pip install uv`).
 
 ```bash
 pytest

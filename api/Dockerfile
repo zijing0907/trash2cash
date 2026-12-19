@@ -9,8 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Every package at the exact version in the lock and nothing else, so a new release upstream cannot change the
+# image (scripts/lock-python.sh writes the lock); pip check fails the build if the lock is ever incomplete
+COPY requirements.lock .
+RUN pip install --no-deps -r requirements.lock && pip check
 
 COPY alembic.ini .
 COPY migrations ./migrations
