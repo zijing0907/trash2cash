@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import accounts, jobs
+from .. import accounts, jobs, notifications
 from ..board import build_board, point_statuses
 from ..db import get_db
 from ..errors import api_error
@@ -85,6 +85,8 @@ def cancel_job(job_id: int, user: User = Depends(admin), db: Session = Depends(g
     job = jobs.load_job(db, job_id)
     if job.status not in jobs.ACTIVE:
         raise api_error(409, "job_finished", "This job is already finished or withdrawn.")
+    if job.status == JobStatus.taken:
+        notifications.job_withdrawn(db, job)  # its collector may be on the way
     job.status, job.finished_at = JobStatus.cancelled, datetime.now(UTC)
     db.commit()
     return jobs.job_out(jobs.load_job(db, job_id))

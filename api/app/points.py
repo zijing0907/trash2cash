@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from . import notifications
 from .errors import api_error
 from .models import (
     Container,
@@ -63,6 +64,7 @@ def record_deposit(
         raise api_error(422, "duplicate_stream", "Each bin can appear once per deposit.")
     collected = {c.stream_key for c in point.containers}
     streams = {s.key: s for s in db.scalars(select(Stream).where(Stream.key.in_(keys)))}
+    before = notifications.standing(db, resident.id)
     deposit = Deposit(point_id=point.id, resident_id=resident.id, operator_id=operator.id, points=0)
     for key, grams in lines:
         if key not in streams:
@@ -77,6 +79,7 @@ def record_deposit(
     db.add(deposit)
     db.flush()
     db.add(LedgerEntry(user_id=resident.id, delta=deposit.points, reason=LedgerReason.deposit, deposit_id=deposit.id))
+    notifications.points_credited(db, resident, deposit, before, at_door=False)
     db.commit()
     return deposit
 

@@ -1,4 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
+  Bell,
   BookOpen,
   ClipboardCheck,
   Gift,
@@ -12,10 +14,12 @@ import {
   Users,
   WifiOff,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 
-import { useLogout, useMe } from "../lib/hooks";
+import { useLogout, useMe, useUnread } from "../lib/hooks";
 import { useOnline, usePageChange } from "../lib/page";
+import { useToast } from "../lib/toast";
 import { Logo } from "./Logo";
 import { ToastProvider } from "./Toast";
 import { ButtonLink } from "./ui";
@@ -76,6 +80,7 @@ function AccountArea() {
   }
   return (
     <div className="account">
+      <BellLink />
       <NavLink to="/me" className="account__name" viewTransition title="My account">
         Hi, <b>{me.display_name}</b>
       </NavLink>
@@ -92,6 +97,53 @@ function AccountArea() {
   );
 }
 
+/** The bell (Phase 9b, part 3): a link to the notifications, with how many are unread */
+function BellLink() {
+  const { data } = useUnread(true);
+  const count = data?.unread ?? 0;
+  const label = count > 0 ? `Notifications, ${count} unread` : "Notifications";
+  return (
+    <NavLink to="/notifications" className="bell" aria-label={label} title={label} viewTransition>
+      <Bell size={18} aria-hidden />
+      {count > 0 && (
+        <span className="bell__count" aria-hidden>
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </NavLink>
+  );
+}
+
+/** A note at the bottom when a notification arrives while the app is open. Ones already waiting when the app
+ * opened only show on the bell. On the notifications page itself the list refreshes instead. */
+function NewsWatcher() {
+  const { data: me } = useMe();
+  const { data } = useUnread(!!me);
+  const toast = useToast();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { pathname } = useLocation();
+  const seen = useRef<{ user: number; id: number } | null>(null);
+  useEffect(() => {
+    if (!me || !data) return;
+    const newest = data.latest?.id ?? 0;
+    const before = seen.current?.user === me.id ? seen.current.id : null;
+    seen.current = { user: me.id, id: Math.max(newest, before ?? 0) };
+    if (before === null || !data.latest || newest <= before) return;
+    if (pathname === "/notifications") {
+      void qc.invalidateQueries({ queryKey: ["notifications", "list"] });
+      return;
+    }
+    const { title, link } = data.latest;
+    toast(title, {
+      icon: <Bell size={18} aria-hidden />,
+      ms: 8000,
+      action: { label: "Open", run: () => navigate(link) },
+    });
+  }, [me, data, pathname, toast, navigate, qc]);
+  return null;
+}
+
 export function Shell() {
   const { data: me } = useMe();
   const role = me?.role;
@@ -100,6 +152,7 @@ export function Shell() {
   usePageChange();
   return (
     <ToastProvider>
+      <NewsWatcher />
       <a className="skip" href="#main">
         Skip to content
       </a>

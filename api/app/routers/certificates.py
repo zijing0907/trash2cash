@@ -11,6 +11,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from .. import certificates as certs
+from .. import notifications
 from ..certificate_pdf import certificate_pdf
 from ..db import get_db
 from ..errors import api_error
@@ -123,6 +124,7 @@ def request_revocation(
     if cert.revoke_requested_at is not None:
         raise api_error(409, "already_requested", "You have already asked for this one to be revoked.")
     cert.revoke_requested_at, cert.revoke_request_reason = datetime.now(UTC), body.reason.strip()
+    notifications.revocation_requested(db, cert.code)
     db.commit()
     return certs.owner_view(cert, _url(request))
 
@@ -191,6 +193,7 @@ def revoke_certificate(code: str, body: RevokeIn, user: User = Depends(admin), d
     """Revokes it for good, with a reason. The row stays, with who revoked it and when; its check page says Revoked."""
     cert = _find(db, code)
     certs.revoke(db, cert, user, body.reason.strip(), datetime.now(UTC))
+    notifications.certificate_revoked(db, cert.user, cert.code, cert.revoke_reason)
     db.commit()
     db.refresh(cert, ["revoked_by"])
     return admin_out(cert)
@@ -200,6 +203,8 @@ def revoke_certificate(code: str, body: RevokeIn, user: User = Depends(admin), d
 def dismiss_request(code: str, user: User = Depends(admin), db: Session = Depends(get_db)):
     """Turns down a resident's revocation request; the certificate stays valid."""
     cert = _find(db, code)
+    if cert.revoke_requested_at is not None and cert.revoked_at is None:
+        notifications.revocation_declined(db, cert.user, cert.code)
     cert.revoke_requested_at, cert.revoke_request_reason = None, None
     db.commit()
     return admin_out(cert)

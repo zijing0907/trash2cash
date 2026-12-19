@@ -46,6 +46,7 @@ class UserOut(BaseModel):
     created_at: datetime
     member_code: str
     drop_point_id: int | None
+    email_notifications: bool = Field(description="Notifications about things that happen while away are e-mailed too")
 
 
 class ClassProb(BaseModel):
@@ -404,3 +405,36 @@ class CertificateAdminOut(BaseModel):
     revoked_at: datetime | None
     revoked_by: str | None
     revoke_reason: str | None
+
+
+# ---- Phase 9b, part 3: notifications --------------------------------------------------------------------------------
+
+
+class NotificationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    kind: str
+    title: str
+    body: str
+    link: str = Field(description="The page in the app it is about, e.g. /pickup")
+    created_at: datetime
+    read_at: datetime | None
+
+
+class NotificationPage(BaseModel):
+    items: list[NotificationOut]
+    unread: int
+    next_before: int | None = Field(description="Pass as `before` for older ones; null when there are none")
+
+
+class UnreadOut(BaseModel):
+    unread: int
+    latest: NotificationOut | None = Field(description="The newest unread one, so the app can show it as it arrives")
+
+
+class ReadIn(BaseModel):
+    up_to: int = Field(description="Marks this one and every older one as read")
+
+
+class NotificationSettings(BaseModel):
+    email: bool

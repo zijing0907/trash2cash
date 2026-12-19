@@ -18,6 +18,7 @@ import type {
   HomePickup,
   Job,
   ModelInfo,
+  NotificationPage,
   PointsPage,
   Redemption,
   ResidentLookup,
@@ -32,6 +33,7 @@ import type {
   ScanSummary,
   Staff,
   Stream,
+  Unread,
   User,
   Voucher,
 } from "./types";
@@ -160,6 +162,13 @@ export const api = {
     request<CertificateAdmin>(`/admin/certificates/${encodeURIComponent(code)}/revoke`, json("POST", { reason })),
   dismissRevocation: (code: string) =>
     request<CertificateAdmin>(`/admin/certificates/${encodeURIComponent(code)}/dismiss-request`, { method: "POST" }),
+  // Notifications (Phase 9b, part 3)
+  notifications: (before?: number | null) =>
+    request<NotificationPage>(`/me/notifications?limit=20${before ? `&before=${before}` : ""}`),
+  unread: () => request<Unread>("/me/notifications/unread"),
+  markRead: (upTo: number) => request<Unread>("/me/notifications/read", json("POST", { up_to: upTo })),
+  notificationSettings: (email: boolean) =>
+    request<{ email: boolean }>("/me/notifications/settings", json("PUT", { email })),
   points: (before?: number | null) => request<PointsPage>(`/me/points?limit=20${before ? `&before=${before}` : ""}`),
   rewards: () => request<Reward[]>("/rewards"),
   redeem: (rewardId: number) => request<Redemption>(`/rewards/${rewardId}/redeem`, { method: "POST" }),

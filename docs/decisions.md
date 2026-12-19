@@ -717,3 +717,37 @@ One entry per milestone: what was chosen, the alternatives, and why.
   up so they never run into the QR panel. Dates are Malaysian days, the same on the PDF, the check page and the
   account page, wherever the reader is.
 - **Not yet:** notifications (part 3).
+
+## Phase 9b, part 3: notifications (19 Dec 2026)
+
+### 16.1 A list in the app, a bell, and e-mail only if asked
+- **What sends one:** residents hear when a collector takes, hands back or misses their home pickup; when points
+  are weighed in, at a counter or at the door (naming the dearest reward the new points reach, if one came within
+  reach); when a deposit crosses a milestone (and that a certificate is now possible, for the three milestones that
+  are certificate levels); and when an admin revokes their certificate or turns down their request. Collectors hear
+  of every new job (several offered at once are one notification), every new home pickup, and a job they had taken
+  being withdrawn. Admins hear of requests to revoke a certificate.
+- **Stored as rows** (`notifications`, migration 0013), one per person, added in the same transaction as the change
+  it reports, so it exists exactly when the change was saved. The words are written when it is made and never
+  change.
+- **No other person's name:** "A collector is coming", not who; "A resident asked to revoke T2C-…", not who. The
+  page a notification links to shows that, to the people allowed to see it. So a notification never shows a
+  collector an address before they take a pickup, and deleting an account leaves nothing that names the person in
+  anyone else's list. A person's own notifications are in their data download and are deleted with the account.
+- **The bell** shows the unread count and links to `/notifications`. The app asks every 30 seconds while the tab is
+  in front, and again when the person comes back to it: two small queries. Opening the list marks everything up to
+  the newest one shown as read, so the bell clears, while the ones that were new keep their mark for that visit. One
+  that arrives while the app is open pops up at the bottom with *Open*; ones already waiting when the app opened
+  only show on the bell.
+- **E-mail is a copy,** off until the person turns it on, and only for news that happens while they are away: a
+  pickup taken, handed back or missed, a new job or home pickup, a job withdrawn, a certificate answer or request.
+  Points weighed at a counter or at the door, and milestones, stay in the app: the person is standing there.
+- **Sent after the commit:** e-mails are queued on the database session and handed to a small mail thread when the
+  session commits (a SQLAlchemy `after_commit` hook); a rollback drops them. A failed save sends nothing, and a slow
+  mail server never slows a request. Without `SMTP_HOST` each e-mail is written to the log, as reset links are.
+- **Kept three months** once read: read notifications older than 90 days are removed as new ones arrive for that
+  person. Unread ones stay.
+- **Alternatives:** live updates over a WebSocket or Server-Sent Events would arrive at once instead of within half
+  a minute, but need a connection held open per tab; nothing here is that urgent. Web push (phone notifications
+  with the app closed) needs a service worker, VAPID keys and HTTPS. **Not yet:** web push, and a choice per kind of
+  notification.

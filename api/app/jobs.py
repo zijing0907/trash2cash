@@ -8,6 +8,7 @@ from pathlib import Path
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
+from . import notifications
 from .errors import api_error
 from .models import Container, Job, JobItem, JobStatus, Pickup, User
 from .points import container_fill_g
@@ -111,6 +112,7 @@ def offer_jobs(db: Session, point_ids: list[int], board_points: dict[int, dict],
         db.add(job)
         jobs.append(job)
     db.flush()
+    notifications.jobs_offered(db, jobs)
     return jobs
 
 

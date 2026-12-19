@@ -9,6 +9,7 @@ import { HomePage } from "./pages/HomePage";
 import { ForgotPage, LoginPage, ResetPage, SignupPage } from "./pages/AuthPages";
 import { ModelPage } from "./pages/ModelPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { OperatorPage } from "./pages/OperatorPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { RewardsPage } from "./pages/RewardsPage";
@@ -29,6 +30,7 @@ export const routes = [
       { path: "pickup", lazy: () => import("./pages/HomePickupPage").then((m) => ({ Component: m.HomePickupPage })) },
       { path: "model", element: <ModelPage /> },
       { path: "me", element: <AccountPage /> },
+      { path: "notifications", element: <NotificationsPage /> },
       { path: "rewards", element: <RewardsPage /> },
       { path: "review", element: <ReviewPage /> },
       { path: "operator", element: <OperatorPage /> },

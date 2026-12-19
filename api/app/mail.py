@@ -1,4 +1,5 @@
-"""Sending e-mail (Phase 9a: password reset links). Plain SMTP with STARTTLS, so any provider works.
+"""Sending e-mail (Phase 9a: password reset links; Phase 9b, part 3: notification copies). Plain SMTP with
+STARTTLS, so any provider works.
 
 Without SMTP_HOST nothing is sent: the message is written to the log instead, which is what a demo or a local run
 needs. Tests replace app.state.mailer with one that only records.

@@ -29,8 +29,9 @@ class Settings:
     timezone: str = "Asia/Kuala_Lumpur"  # days on the admin board and "today's deposits" are local days
     # Where people open the app; links in e-mails start with it (Phase 9a)
     public_url: str = "http://localhost:8080"
-    # E-mail for password reset links. Without SMTP_HOST nothing is sent and the link is written to the log
-    # instead (fine for a demo; an admin can also make a reset link on the Setup page).
+    # E-mail for password reset links and notification copies (Phase 9b, part 3). Without SMTP_HOST nothing is sent
+    # and each e-mail is written to the log instead (fine for a demo; an admin can also make a reset link on the
+    # Setup page).
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
