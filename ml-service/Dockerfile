@@ -13,8 +13,10 @@ WORKDIR /app
 
 # Dependencies first: Docker caches this layer until requirements.txt changes,
 # so editing the code does not reinstall TensorFlow.
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Every package at the exact version in the lock and nothing else, so a new release upstream cannot change the
+# image (scripts/lock-python.sh writes the lock); pip check fails the build if the lock is ever incomplete
+COPY requirements.lock .
+RUN pip install --no-deps -r requirements.lock && pip check
 
 COPY app ./app
 COPY models ./models

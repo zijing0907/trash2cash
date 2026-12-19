@@ -718,6 +718,29 @@ One entry per milestone: what was chosen, the alternatives, and why.
   account page, wherever the reader is.
 - **Not yet:** notifications (part 3).
 
+## Locked Python packages (19 Dec 2026)
+
+### 15.1 Every package at one exact version
+- **Why:** `requirements.txt` pinned only the packages we chose (12 in the API), and pip picked the newest version
+  of everything they depend on (about 20 more) at build time. On 4 Dec, opentelemetry-api 1.46.0 came out, broke
+  FastAPI 0.165.0, and every fresh API image answered HTTP 500 to every request; images built earlier kept working
+  because Docker reused the old pip layer. Pinning that one package (PR #23) fixed it, not the cause.
+- **What:** each Python service now has `requirements.lock` (every package the image installs) and
+  `requirements-dev.lock` (the same versions plus pytest and ruff), written by `scripts/lock-python.sh` with
+  `uv pip compile --universal --python-version 3.12`. Universal means one lock serves every platform: the
+  ml-service lock carries `tensorflow-cpu` for x86-64 and `tensorflow` for ARM (Apple Silicon Docker), each behind
+  its marker, as `requirements.txt` already did.
+- The locks were seeded with the versions already tested in the working environments, so locking changed no
+  version anyone runs. Re-running the script keeps them; deleting a lock and re-running moves to the newest.
+- The Dockerfiles run `pip install --no-deps -r requirements.lock && pip check`: nothing outside the lock is
+  installed, and the build fails if the lock ever misses a dependency. CI installs `requirements-dev.lock` the same
+  way, and a new CI job re-runs the script and fails if any lock changes, which catches a requirements edit made
+  without re-locking.
+- `requirements.txt` stays the short, commented list a person edits; the lock is generated, never edited by hand.
+- **Alternative:** hashes in the lock (`--generate-hashes`) would also prove each download is the file that was
+  locked. Left out for now: with universal locking the ml-service file would list every TensorFlow wheel's hash
+  for every platform. Worth adding if the app is ever deployed somewhere that matters.
+
 ## Phase 9b, part 3: notifications (19 Dec 2026)
 
 ### 16.1 A list in the app, a bell, and e-mail only if asked
