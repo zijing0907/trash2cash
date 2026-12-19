@@ -180,6 +180,11 @@ Every push runs [CI](.github/workflows/ci.yml): ruff and pytest for both Python 
 tests on SQLite and on PostgreSQL, plus a migration round trip), eslint, the TypeScript check, Vitest
 and a production build for the web app, and a Docker build of every image.
 
+Every package is locked to an exact version: `package-lock.json` for the web app, and `requirements.lock` for each
+Python service, written from `requirements.txt` by [`scripts/lock-python.sh`](scripts/lock-python.sh). The images
+and CI install only what the locks list, and CI fails if a lock no longer matches its requirements file, so a new
+release of some package deep in the tree cannot break a build that worked yesterday.
+
 ## Model card
 
 The app serves **CNN-R** (`CNN-R@3764b8d2`): a convolutional network with 1.24 million weights, trained from
